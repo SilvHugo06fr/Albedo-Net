@@ -1,5 +1,6 @@
 # Environnement Python
 .venv/
+dist/
 __pycache__/
 *.pyc
 
