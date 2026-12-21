@@ -8,6 +8,8 @@ conception : [`METHODOLOGIE.md`](METHODOLOGIE.md).
 
 ## Démarrage rapide
 
+Villes disponibles pour le moment : lille, nantes, paris, toulouse.
+
 Prérequis : Git et Python 3.11.
 
 ```bash
