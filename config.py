@@ -5,7 +5,7 @@ Mapping ville -> checkpoint .pt, + structure de fallback par region
 quand le geocodage ne matche aucune ville directement (cf. geocoding.py).
 
 IMPORTANT : liste des checkpoints basee sur le contenu reel de
-albedo_data/results/checkpoints/ (screenshot fourni par Pablo, 08/07/2026).
+albedo_data/results/checkpoints/.
 A tenir a jour si de nouveaux dossiers de checkpoints sont ajoutes/renommes.
 
 NOTE 09/07/2026 : "beauce" retire de CITY_MODELS et de tous les fallbacks
@@ -52,7 +52,7 @@ CITY_MODELS: dict[str, str] = {
 RURAL_MODELS = {"provence_rurale"}
 
 # Modele generique de secours si vraiment rien ne matche (ni ville, ni region
-# choisie par l'utilisateur). A definir si Pablo en a un ; sinon on utilise
+# choisie par l'utilisateur). A definir si un tel modele existe ; sinon on utilise
 # la ville la plus peuplee comme generique par defaut.
 GENERIC_FALLBACK_MODEL = CITY_MODELS["paris"]
 

@@ -7,7 +7,7 @@ zone_scan/tiles.py — AlbedoNet App
    requete par tuile plutot qu'une requete WMS par batiment -- cf. le
    docstring d'origine de zone_scan.py pour le rationale complet).
 
-Extrait de l'ancien zone_scan.py (Tier 3, decoupage en sous-modules) --
+Extrait de l'ancien zone_scan.py (decoupage en sous-modules) --
 aucun changement de comportement, seulement de localisation.
 """
 

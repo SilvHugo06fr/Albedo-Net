@@ -7,7 +7,7 @@ la zone, telecharge l'orthophoto par tuiles (pas un appel WMS par batiment,
 sinon le nombre de requetes explose des que la zone depasse quelques
 batiments) puis calcule l'albedo de chaque batiment individuellement.
 
-Package decoupe en sous-modules (Tier 3, dette structurelle -- ancien
+Package decoupe en sous-modules (ancien
 zone_scan.py monolithique de 1122 lignes) :
   - models.py         : dataclasses partagees (OrthoTile, BuildingResult,
                          ZoneStats, ZoneScanResult)

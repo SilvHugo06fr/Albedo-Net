@@ -19,7 +19,7 @@ Strategie de matching, du plus precis au moins precis :
   4. Si la region choisie n'a aucun modele associe : fallback generique
      (config.GENERIC_FALLBACK_MODEL).
 
-ASCII uniquement dans le code (contrainte Pablo).
+ASCII uniquement dans le code (par convention).
 """
 
 from __future__ import annotations

@@ -8,7 +8,7 @@ zone_scan/serialization.py — AlbedoNet App
    format JSON attendu par le frontend (memes cles que l'ancienne route
    /api/zone).
 
-Extrait de l'ancien zone_scan.py (Tier 3, decoupage en sous-modules) --
+Extrait de l'ancien zone_scan.py (decoupage en sous-modules) --
 aucun changement de comportement, seulement de localisation.
 """
 
