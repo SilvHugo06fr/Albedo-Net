@@ -8,8 +8,6 @@ conception : [`METHODOLOGIE.md`](METHODOLOGIE.md).
 
 ## Démarrage rapide
 
-Villes disponibles pour le moment : lille, nantes, paris, toulouse.
-
 Prérequis : Git et Python 3.11.
 
 ```bash
@@ -48,7 +46,7 @@ OSM, diagnostics d'entraînement), voir
 ## Checkpoints modèles (obligatoires, non versionnés)
 
 Les 14 checkpoints `.pt` par ville (~260 Mo chacun) ne sont **pas** dans
-le dépôt git (cf. `.gitignore`). Ils doivent être placés dans :
+le dépôt git (cf. `.gitignore`). `python start.py` les telecharge automatiquement dans :
 
 ```
 checkpoints/<cle_ville>/best_finetune.pt
