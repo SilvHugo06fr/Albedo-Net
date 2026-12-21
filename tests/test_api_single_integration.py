@@ -1,7 +1,7 @@
 """
 tests/test_api_single_integration.py — AlbedoNet App
 =======================================================
-Tests d'integration legers sur les endpoints de main.py (Tier 3, point 8).
+Tests d'integration legers sur les endpoints de main.py.
 
 Contrairement aux audits existants (test_city_key_consistency.py,
 test_city_model_smoke.py, test_material_classifier_regression.py,

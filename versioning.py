@@ -6,7 +6,7 @@ pour repondre a "quel modele, quelle version des seuils a produit ce
 chiffre ?" (cf. suivi projet, "Reproductibilite/versionnement des runs").
 
 Volontairement simple : pas de dependance a git (l'environnement
-d'execution -- poste de Pablo, serveur Streamlit -- n'a pas necessairement
+d'execution -- poste local, serveur -- n'a pas necessairement
 un depot git initialise/accessible a l'endroit ou tourne l'app). A la
 place :
 

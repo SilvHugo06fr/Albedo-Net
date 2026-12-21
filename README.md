@@ -6,6 +6,28 @@ du matériau de toiture (zinc / ardoise / tuile terre cuite / béton) pour
 calibrer l'estimation. Détail complet de l'architecture et des choix de
 conception : [`METHODOLOGIE.md`](METHODOLOGIE.md).
 
+## Démarrage rapide
+
+Prérequis : Git et Python 3.11.
+
+```bash
+git clone https://github.com/SilvHugo06fr/Albedo-Net.git
+cd Albedo-Net
+python start.py
+```
+
+L’application s’ouvre sur http://localhost:8000. Le premier lancement installe les dépendances et télécharge les modèles (environ 3,6 Go).
+
+Avec Docker :
+
+```bash
+python download_checkpoints.py
+docker build -t albedonet .
+docker run --rm -p 8000:8000 -v "${PWD}/checkpoints:/app/checkpoints" albedonet
+```
+
+Sources de données : orthophotos et bâtiments IGN, géocodage BAN, matériaux OpenStreetMap.
+
 ## Installation
 
 Python 3.11 recommandé (version utilisée en CI).
@@ -24,7 +46,7 @@ OSM, diagnostics d'entraînement), voir
 ## Checkpoints modèles (obligatoires, non versionnés)
 
 Les 14 checkpoints `.pt` par ville (~260 Mo chacun) ne sont **pas** dans
-le dépôt git (cf. `.gitignore`). Ils doivent être placés dans :
+le dépôt git (cf. `.gitignore`). `python start.py` les telecharge automatiquement dans :
 
 ```
 checkpoints/<cle_ville>/best_finetune.pt

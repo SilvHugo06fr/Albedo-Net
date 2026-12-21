@@ -12,7 +12,7 @@ Poids approximatifs bases sur le cout relatif observe en pratique :
 tuiles + extraction/inference dominent largement le temps total, geocodage
 et batiments (WFS) sont quasi-instantanes en comparaison.
 
-Extrait de l'ancien zone_scan.py (Tier 3, decoupage en sous-modules) --
+Extrait de l'ancien zone_scan.py (decoupage en sous-modules) --
 aucun changement de comportement, seulement de localisation.
 """
 

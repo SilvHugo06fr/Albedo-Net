@@ -32,7 +32,7 @@ conditions reelles) :
     petites structures s'avere genant (cf. champ HAUTEUR disponible dans les
     proprietes BD TOPO si besoin d'un filtre par la suite).
 
-Extrait de l'ancien zone_scan.py (Tier 3, decoupage en sous-modules) --
+Extrait de l'ancien zone_scan.py (decoupage en sous-modules) --
 aucun changement de comportement, seulement de localisation.
 """
 
@@ -66,7 +66,7 @@ from .tiles import download_all_tiles, fetch_buildings_in_zone, find_tile_for_po
 
 # Rayon maximum autorise pour un scan.
 #
-# NOTE 09/07/2026 : plafond releve a la demande de Pablo -- il ne veut plus
+# NOTE 09/07/2026 : plafond releve pour ne plus
 # etre arrete a ~3000 batiments / 2000m. Le vrai cout ici, c'est le temps de
 # scan synchrone dans Streamlit (nombre de tuiles + nombre d'inferences), pas
 # une limite technique dure. On garde neanmoins UNE limite (pas de "illimite"

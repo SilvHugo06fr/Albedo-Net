@@ -6,7 +6,7 @@ orthophoto telechargee (OrthoTile), le resultat par batiment
 (BuildingResult), les statistiques agregees (ZoneStats) et le resultat
 global d'un scan (ZoneScanResult).
 
-Extrait de l'ancien zone_scan.py (Tier 3, decoupage en sous-modules) --
+Extrait de l'ancien zone_scan.py (decoupage en sous-modules) --
 aucun changement de comportement, seulement de localisation.
 """
 
