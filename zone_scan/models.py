@@ -1,14 +1,4 @@
-"""
-zone_scan/models.py — AlbedoNet App
-====================================
-Dataclasses partagees entre les sous-modules de zone_scan : une tuile
-orthophoto telechargee (OrthoTile), le resultat par batiment
-(BuildingResult), les statistiques agregees (ZoneStats) et le resultat
-global d'un scan (ZoneScanResult).
-
-Extrait de l'ancien zone_scan.py (decoupage en sous-modules) --
-aucun changement de comportement, seulement de localisation.
-"""
+"""Structures de données d'un scan de zone."""
 
 from __future__ import annotations
 

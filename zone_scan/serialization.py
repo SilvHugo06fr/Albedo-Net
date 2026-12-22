@@ -1,16 +1,4 @@
-"""
-zone_scan/serialization.py — AlbedoNet App
-============================================
-1. scan_zone_events : pont thread -> generateur, pour brancher scan_zone()
-   (synchrone) sur un consommateur "au fil de l'eau" comme une route en
-   Server-Sent Events.
-2. zone_scan_result_to_json : serialisation d'un ZoneScanResult dans le
-   format JSON attendu par le frontend (memes cles que l'ancienne route
-   /api/zone).
-
-Extrait de l'ancien zone_scan.py (decoupage en sous-modules) --
-aucun changement de comportement, seulement de localisation.
-"""
+"""Met en forme les résultats d'un scan et diffuse sa progression."""
 
 from __future__ import annotations
 

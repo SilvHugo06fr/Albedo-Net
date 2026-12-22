@@ -1,20 +1,4 @@
-"""
-zone_scan/progress.py — AlbedoNet App
-=======================================
-Progression "reelle" : mapping etape -> plage de pourcentage global.
-
-Chaque etape du pipeline recoit une plage [lo, hi] sur 0-100. Le callback
-recoit (i, total) POUR CETTE ETAPE UNIQUEMENT (ex: tuile 3/12) ; on projette
-lineairement i/total sur [lo, hi] pour obtenir un pourcentage global stable,
-utilisable tel quel par une barre de progression (SSE, Streamlit, etc.).
-
-Poids approximatifs bases sur le cout relatif observe en pratique :
-tuiles + extraction/inference dominent largement le temps total, geocodage
-et batiments (WFS) sont quasi-instantanes en comparaison.
-
-Extrait de l'ancien zone_scan.py (decoupage en sous-modules) --
-aucun changement de comportement, seulement de localisation.
-"""
+"""Convertit l'avancement de chaque étape en un pourcentage global."""
 
 from __future__ import annotations
 

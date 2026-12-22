@@ -1,40 +1,4 @@
-"""
-zone_scan/scan.py — AlbedoNet App
-===================================
-Orchestration : adresse centre + rayon -> resultats par batiment.
-Point d'entree principal (scan_zone), utilise par l'endpoint /api/zone et
-par scan_zone_events (cf. serialization.py) pour la variante SSE.
-
-Reutilise directement (aucune duplication de logique) :
-  - ign_fetch.build_http_session / compute_bbox_lambert93
-  - patch_extraction.extract_and_normalize_patch (memes regles de decoupe
-    et de normalisation min-max que le mode adresse unique / lot)
-  - inference.predict_albedo_batch (meme cache modele que le reste de l'app)
-  - geocoding.geocode_address / resolve_city_key (le centre de la zone sert
-    a resoudre UNE SEULE cle ville pour toute la zone -- simplification
-    deliberee : une zone de quelques centaines de metres a quelques km ne
-    traverse en pratique jamais deux zones climatiques/regionales, donc pas
-    besoin de re-resoudre par batiment)
-
-Limitations connues (a documenter dans le suivi projet une fois teste en
-conditions reelles) :
-  - Le decoupage en tuiles utilise un recouvrement (tiles.TILE_OVERLAP_M)
-    pour que les batiments proches d'un bord de tuile restent malgre tout
-    entierement couverts par au moins une tuile. Les batiments proches du
-    bord EXTERIEUR de la zone globale (donc sans tuile voisine) peuvent
-    etre partiellement hors-emprise -- meme filet de securite que ign_fetch
-    (patch invalide -> resultat "erreur", pas de prediction hasardeuse).
-  - Un seul modele (une seule cle ville) pour toute la zone, resolu depuis
-    l'adresse centre. Pas de gestion par batiment individuel des cas
-    "region ambigue" (contrairement au mode lot d'adresses).
-  - Pas de filtre sur le type/la fonction du batiment (BD TOPO inclut aussi
-    garages, annexes, etc.) -- a ajouter plus tard si le bruit sur les
-    petites structures s'avere genant (cf. champ HAUTEUR disponible dans les
-    proprietes BD TOPO si besoin d'un filtre par la suite).
-
-Extrait de l'ancien zone_scan.py (decoupage en sous-modules) --
-aucun changement de comportement, seulement de localisation.
-"""
+"""Orchestre le scan d'une zone, du géocodage aux résultats par bâtiment."""
 
 from __future__ import annotations
 
@@ -64,23 +28,8 @@ from .islands import compute_zone_stats, flag_cool_island_suspects, flag_heat_is
 from .models import BuildingResult, ZoneScanResult
 from .tiles import download_all_tiles, fetch_buildings_in_zone, find_tile_for_point
 
-# Rayon maximum autorise pour un scan.
-#
-# NOTE 09/07/2026 : plafond releve pour ne plus
-# etre arrete a ~3000 batiments / 2000m. Le vrai cout ici, c'est le temps de
-# scan synchrone dans Streamlit (nombre de tuiles + nombre d'inferences), pas
-# une limite technique dure. On garde neanmoins UNE limite (pas de "illimite"
-# reel) pour eviter un scan de plusieurs dizaines de minutes qui timeout le
-# navigateur/le serveur Streamlit sans jamais rendre de resultat partiel.
-# A surveiller en usage reel : si un scan a 5000m devient trop lent, il
-# faudra soit paralleliser davantage, soit streamer des resultats partiels
-# plutot que de re-baisser ce plafond.
 MAX_ZONE_RADIUS_M: float = 5000.0
 
-# Nombre de patches regroupes par forward pass lors de l'inference batchee
-# (cf. phase 2 de scan_zone). Compromis memoire/latence CPU -- non re-mesure
-# depuis la reintegration du 11/07/2026, valeur reprise telle quelle de la
-# premiere implementation.
 BATCH_INFERENCE_SIZE: int = 64
 
 
@@ -99,7 +48,7 @@ def scan_zone(
         city_key_override: force une cle ville (si None, resolue depuis
             l'adresse centre, comme pour une adresse unique).
         progress_callback: callback optionnel (etape:str, i:int, total:int)
-            pour mettre a jour une barre de progression (Streamlit, SSE...).
+            pour mettre a jour une barre de progression (SSE...).
             Etapes possibles, dans l'ordre : "geocodage", "batiments",
             "tuiles", "inference" (phase 1 : extraction patch/materiau par
             batiment), "inference_batch" (phase 2 : forward pass ViT par

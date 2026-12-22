@@ -1,19 +1,7 @@
-"""Fusion OSM + annotations manuelles, extraction de patches, calcul de features,
-export du dataset d'entraînement.
+"""Construit le jeu de données des matériaux (OpenStreetMap et annotations manuelles).
 
-Points clés vs. la version précédente :
-- dédoublonnage spatial entre sources OSM et manuelles (évite la fuite train/test) ;
-- group_id (cluster spatial ~50m) attaché à chaque échantillon, pour permettre un
-  split GroupShuffleSplit en aval (cf. train_material_classifier.py) ;
-- feature_set_version enregistrée dans le dataset pour détecter toute incompatibilité
-  avec un modèle entraîné sur un schéma de features différent ;
-- logging structuré + reprise possible (les échecs individuels n'interrompent pas le run) ;
-- PARALLÉLISATION (ThreadPoolExecutor, I/O-bound) avec :
-    * détection auto de throttling (si le taux d'erreurs réseau grimpe, on te le dit
-      dans les logs plutôt que de foncer aveuglément) ;
-    * retry avec backoff exponentiel sur erreurs réseau transitoires, pour pouvoir
-      tenir une concurrence plus haute sans qu'un pic ponctuel ne fasse échouer
-      des lignes qui auraient réussi en réessayant.
+Les doublons sont retirés et chaque toit reçoit un identifiant de quartier (group_id),
+pour que des voisins ne se retrouvent pas à la fois en entraînement et en test.
 """
 from __future__ import annotations
 
@@ -29,10 +17,6 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-# features.py vit dans training/ alors que ign_fetch.py / patch_extraction.py
-# sont a la racine du projet (layout mixte constate le 23/07/2026) -- on
-# ajoute training/ au sys.path pour que l'import fonctionne quel que soit le
-# repertoire depuis lequel ce script est lance, sans deplacer les modules.
 _TRAINING_DIR = Path(__file__).resolve().parent / "training"
 if _TRAINING_DIR.is_dir() and str(_TRAINING_DIR) not in sys.path:
     sys.path.insert(0, str(_TRAINING_DIR))

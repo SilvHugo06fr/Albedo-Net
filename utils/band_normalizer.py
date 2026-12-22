@@ -1,15 +1,4 @@
-"""
-utils/band_normalizer.py — AlbedoNet App
-==========================================
-Version allegee de BandNormalizer (cf. utils/mae_utils.py, version complete
-utilisee pour l'entrainement). Cette version ne depend PAS de h5py ni de
-matplotlib : ces librairies ne servent qu'a fit_from_h5() et
-visualize_reconstruction(), jamais a l'inference. On evite donc de les
-tirer comme dependances dans l'app Streamlit.
-
-Ne PAS utiliser utils/mae_utils.py depuis l'app (cf. notes techniques du
-suivi projet) -- inference.py importe exclusivement ce module-ci.
-"""
+"""Normalisation des bandes de l'image avant passage dans le modèle."""
 
 from __future__ import annotations
 

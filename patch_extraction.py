@@ -1,24 +1,5 @@
 #!/usr/bin/env python3
-"""
-patch_extraction.py - Decoupe patch 64x64 + normalisation min-max pour l'app.
-
-Adapte de extract_patch() dans 01_finetune_patch_extractor.py, avec la meme
-logique de fenetre rasterio centree + clamp aux bords + resize LANCZOS.
-
-Difference vs le script d'entrainement :
-  - 01_finetune_patch_extractor.py normalise en /255.0 (l'ortho source y est
-    deja en uint8 propre, sans nodata a l'interieur du patch car filtre au
-    niveau bati/zone en amont).
-  - Ici (app temps reel), on suit plutot la meme normalisation min-max PAR
-    BANDE que 00_patch_extractor.py (extract_patch_fast), car la tuile
-    orthophoto telechargee pour une seule adresse peut contenir du nodata
-    en bordure (facade de tuile WMS) -- le min-max sur pixels valides gere
-    ce cas, la simple division par 255 non.
-  - Rappel de l'ordre de normalisation (note technique du suivi projet) :
-    min-max par bande (pixels valides) PUIS z-score via BandNormalizer
-    (stats stockees dans le checkpoint) -- cette derniere etape reste faite
-    par inference.py, pas ici.
-"""
+"""Découpe le patch 64x64 centré sur le toit et le normalise entre 0 et 1."""
 
 from __future__ import annotations
 

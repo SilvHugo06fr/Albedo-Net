@@ -1,34 +1,6 @@
-"""Extraction de features tabulaires pour le classifieur de matériau de toiture.
+"""Mesures de couleur et de texture utilisées par le classifieur de matériau.
 
-Toute modification de la logique d'extraction DOIT s'accompagner d'un incrément
-de FEATURE_SET_VERSION. Le dataset et le modèle enregistrent cette version afin
-de détecter automatiquement toute incompatibilité (cf. train_material_classifier.py,
-qui calcule et enregistre les metriques d'evaluation directement -- il n'existe
-pas de script d'evaluation separe pour l'instant).
-
-v3.0 (23/07/2026) -- Diagnostic post-entrainement v2.0 : F1 beton=0.40 (val) /
-0.33 (test), nettement le plus faible des 4 classes, cf. rapport
-train_material_classifier.py. Hypothese retenue : le jeu de features v2.0 ne
-capture ni la teinte (uniquement saturation -- un gris neutre beton et un gris
-legerement bleute zinc peuvent avoir la meme saturation moyenne mais une teinte
-differente), ni assez de direction en texture (GLCM moyenne sur 2 angles
-seulement, 0/90 -- perd le signal directionnel des joints/plis du zinc en
-feuilles vs la texture plus isotrope du beton), ni de signal de regularite
-structurelle (densite de bords -- toit zinc a joints debout = motif lineaire
-regulier, toiture-terrasse beton = surface plus continue).
-CHANGEMENTS v2.0 -> v3.0 (ajouts uniquement, aucune feature retiree -- backward
-compatible en lecture mais PAS en shape, d'ou l'incrementation de version) :
-  - hue_mean, hue_std (teinte HSV, calculee a la main pour rester coherente avec
-    le calcul de saturation deja existant, plutot que de dependre d'une conversion
-    RGB->HSV externe qui dupliquerait un calcul quasi identique) ;
-  - glcm_contrast/homogeneity/energy recalcules sur 4 angles (0, 45, 90, 135)
-    au lieu de 2 (0, 90) -- capture le signal directionnel manque en v2.0 ;
-  - edge_density : proportion de pixels a fort gradient (Sobel), feature de
-    regularite structurelle absente de v2.0.
-A RE-EVALUER apres ce changement : si le F1 beton ne s'ameliore pas
-significativement, le probleme est probablement plus profond que le jeu de
-features tabulaire (ex. qualite/taille des patches, ou necessite d'un modele a
-plus grande capacite type CNN sur le patch brut plutot que des features a la main).
+Toute modification doit incrémenter FEATURE_SET_VERSION et être suivie d'un réentraînement.
 """
 from __future__ import annotations
 

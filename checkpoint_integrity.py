@@ -1,16 +1,9 @@
 # checkpoint_integrity.py
-"""
-Verification d'integrite par hash des checkpoints .pt, meme pattern que
-celui deja utilise pour le classifieur materiau (cf. versioning.py).
+"""Vérifie par empreinte SHA-256 que les modèles de ville sont les bons.
 
 Usage :
-    # 1. Une fois les 14 checkpoints en place localement/en prod :
-    python checkpoint_integrity.py generate
-
-    # 2. A committer : checkpoints/checkpoint_hashes.json
-
-    # 3. Au demarrage de l'app (voir integration dans main.py plus bas) :
-    python checkpoint_integrity.py verify
+    python checkpoint_integrity.py generate   # enregistre les empreintes
+    python checkpoint_integrity.py verify     # les vérifie
 """
 from __future__ import annotations
 

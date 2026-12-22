@@ -1,21 +1,4 @@
-"""
-models/mae_encoder.py — AlbedoNet Pretraining
-==============================================
-Encodeur MAE construit autour de ViT-Small.
-
-Rôle :
-  1. PatchEmbed + PE sin-cos (délégué à ViTSmall)
-  2. Masquage : sélectionne uniquement les tokens NON masqués
-  3. Encode les tokens visibles avec les blocs transformer
-  4. Retourne (latent, mask, ids_restore) pour le décodeur
-
-Pourquoi masquer AVANT l'encodeur :
-  À 75% masked, l'encodeur voit 16 tokens sur 64.
-  Compute réduit de ~4× sur les blocs attention (O(N²) sur 16 vs 64).
-  C'est l'accélération centrale du MAE vs BEiT/iBOT qui encodent tout.
-
-AUCUN import timm / torchvision.models / transformers.
-"""
+"""Encodeur MAE (masked autoencoder) construit sur un ViT-Small."""
 
 from __future__ import annotations
 

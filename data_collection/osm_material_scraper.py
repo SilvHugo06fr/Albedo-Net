@@ -1,66 +1,8 @@
-"""
-data_collection/osm_material_scraper.py — AlbedoNet App
-=========================================================
-v2 (23/07/2026) — RÉÉCRITURE : abandon de l'API Overpass en direct.
+r"""Extrait les matériaux de toiture d'un export OpenStreetMap (.pbf).
 
-CONTEXTE DU CHANGEMENT : la v1 de ce script (basée sur des requêtes HTTP
-successives vers overpass-api.de / overpass.kumi.systems, une par ville)
-se heurtait systématiquement à un 429 Too Many Requests, y compris dès la
-toute première ville et malgré un délai de 15s entre requêtes. Le vrai
-problème n'était pas le rythme mais le NOMBRE de requêtes HTTP distinctes
-(13-14, une par ville) contre un service public à quota global par IP.
-
-NOUVELLE APPROCHE : téléchargement préalable (par toi, en local) d'un
-extrait OSM au format .osm.pbf depuis Geofabrik (https://download.geofabrik.de/,
-ex. "france-latest.osm.pbf" ou un extrait régional plus léger), puis lecture
-et filtrage 100% LOCAL via la librairie `pyrosm` -- aucune requête réseau
-répétée, tout se passe en mémoire après le chargement initial du fichier.
-
-PRÉREQUIS :
-    pip install pyrosm pandas
-    Télécharger un ou plusieurs extraits .osm.pbf depuis
-    https://download.geofabrik.de/europe/france.html.
-
-    IMPORTANT si tes villes sont dispersées sur toute la France (pas
-    concentrées dans une seule région) : NE PAS utiliser le fichier national
-    "france-latest.osm.pbf" pour tout traiter en un coup -- même avec la
-    bounding box automatique de ce script (cf. plus bas), un run couvrant
-    des villes aux deux bouts du pays produit une bbox qui englobe presque
-    toute la France, ce qui redonne le même MemoryError qu'un run sans bbox.
-    Procédure recommandée : télécharger un extrait RÉGIONAL par région
-    couverte (ex. "ile-de-france-latest.osm.pbf",
-    "provence-alpes-cote-d-azur-latest.osm.pbf",
-    "auvergne-rhone-alpes-latest.osm.pbf", etc.), et lancer ce script UNE
-    FOIS PAR RÉGION avec --villes limité aux villes de cette région et
-    --out pointant vers un CSV différent à chaque fois. Concaténer les CSV
-    obtenus à la fin (pandas.concat ou simple copier-coller des lignes hors
-    en-tête).
-
-USAGE :
-    python data_collection/osm_material_scraper.py \
-        --pbf chemin/vers/france-latest.osm.pbf \
-        --out data_collection/osm_materials_raw.csv \
-        --villes paris marseille lyon toulouse ...
-    (par defaut : toutes les villes de confidence.CITY_CENTERS_APPROX)
-
-SORTIE : CSV colonnes
-    osm_id, osm_type, city_key, lat, lon, material_raw_tag, material
-(même format qu'avant -- build_training_dataset.py n'a pas besoin de changer.)
-Dedoublonnage : sur (osm_type, osm_id).
-
-Tags OSM lus : `roof:material` en priorite, fallback `building:material`
-si le premier est absent. Mapping materiau OSM -> classes internes
-(MATERIALS de materials.py) : voir OSM_MATERIAL_MAPPING ci-dessous. Toute
-valeur OSM non reconnue est ignoree (pas de label, pas de ligne dans le
-CSV) plutot que force dans une classe -- on ne veut pas de faux labels.
-
-LIMITE CONNUE : `pyrosm` n'expose pas directement le type d'élément OSM
-(way vs relation) de façon fiable dans `get_data_by_custom_criteria` --
-`osm_type` est donc renseigné en dur à "way" (l'écrasante majorité des
-bâtiments tagués sont des ways ; les rares relations multipolygones sont
-donc mal étiquetées sur cette seule colonne, mais leur `osm_id` reste
-correct pour le dédoublonnage puisque way_id et relation_id ne se
-chevauchent pas dans la pratique OSM courante).
+Usage :
+    python data_collection/osm_material_scraper.py --pbf france-latest.osm.pbf \
+        --out data_collection/osm_materials_raw.csv --villes paris lyon
 """
 
 from __future__ import annotations
@@ -106,7 +48,7 @@ OSM_MATERIAL_MAPPING: dict[str, str] = {
     "zinc": "zinc",
     "metal_sheet": "zinc",  # tôle métallique plate/ondulée, visuellement proche du zinc
     "tin": "zinc",          # même famille visuelle que le zinc
-    "metal": "zinc",        # AJOUT 23/07/2026 -- decision assumee malgre le risque
+    "metal": "zinc",        # decision assumee malgre le risque
     # documente precedemment : "metal" est un tag OSM generique qui couvre
     # aussi bien de la tole grise que du bac acier peint (hangars
     # industriels rouges/verts). Reintegre car le plateau du zinc apres

@@ -1,37 +1,7 @@
-"""
-validate_thresholds.py — AlbedoNet App (outillage Sprint 4)
-==============================================================
-Script offline pour DEUX usages distincts, tous les deux bloques faute de
-donnees reelles au moment ou ce fichier a ete ecrit (aucun export CSV/GeoJSON
-de scan disponible) :
-
-  1. Calibration empirique de SHADOW_CORRECTION_FACTOR (shadow_calibration.py)
-     -- comparer, par ville/materiau, l'albedo moyen predit sur pixels
-     ombrages vs non-ombrages (methode decrite dans shadow_calibration.py,
-     jamais executee faute de donnees).
-
-  2. Validation/recalibrage de LITERATURE_RANGES et SUSPECT_MARGIN_RATIO
-     (postprocess_plausibility.py) -- actuellement calibres sur 4 scans
-     (n=65904) un seul jour (10/07/2026). Le brief Sprint 4 demande un
-     jeu stratifie de 150-200 adresses / 12-15 villes, avec pools
-     calibration/validation strictement separes -- ce script applique
-     cette separation.
-
-NE PAS lancer ce script sur un seul scan/une seule ville : ca reproduirait
-exactement le biais deja identifie (seuils calibres sur un echantillon non
-representatif). Le garde-fou _check_stratification() ci-dessous refuse de
-continuer si la couverture est insuffisante.
-
-Entree attendue : un ou plusieurs CSV produits par /api/zone.csv ou
-/api/batch.csv (colonnes : lat, lon, modele_utilise / ou une colonne city
-explicite, albedo, materiau_estime -- shadow_fraction et albedo_brut
-necessaires en plus pour la partie 1, absents des CSV actuels de main.py,
-cf. TODO plus bas).
+"""Outil hors ligne pour contrôler les seuils à partir d'exports de scans.
 
 Usage :
-    python validate_thresholds.py --input scan1.csv scan2.csv ... \\
-        --min-cities 12 --min-samples 150 \\
-        --calib-fraction 0.5 --output-dir validation_out/
+    python validate_thresholds.py --input scan1.csv scan2.csv
 """
 
 from __future__ import annotations
@@ -121,7 +91,7 @@ def _suspect_rate_report(df: pd.DataFrame, label: str) -> pd.DataFrame:
     """Applique LITERATURE_RANGES/SUSPECT_MARGIN_RATIO ACTUELS (sans les
     modifier) et rapporte le taux de 'suspecte_reclassification' par
     materiau -- point de depart pour juger si les seuils actuels tiennent
-    sur un echantillon plus large que les 4 scans du 10/07/2026."""
+    sur un echantillon plus large que les 4 scans ."""
     plaus = [
         classify_plausibility_single(m, a)
         for m, a in zip(df["materiau_estime"], df["albedo"])
@@ -141,7 +111,7 @@ def _propose_ranges_from_normal_body(df: pd.DataFrame) -> dict[str, tuple[float,
     UNIQUEMENT sur le pool de calibration -- a comparer manuellement a
     LITERATURE_RANGES avant toute mise a jour de postprocess_plausibility.py.
     Ne remplace RIEN automatiquement : affichage seulement, la decision de
-    changer les seuils reste humaine (meme principe que threshold_guard.py --
+    changer les seuils reste humaine (
     aucun changement de seuil sans revue deliberee)."""
     proposals: dict[str, tuple[float, float]] = {}
     for material in sorted(df["materiau_estime"].dropna().unique()):
@@ -226,7 +196,7 @@ def main() -> None:
         "dans %s pour revue humaine. Si une mise a jour de LITERATURE_RANGES "
         "est decidee sur cette base, l'appliquer manuellement dans "
         "postprocess_plausibility.py ET regenerer le hash via "
-        "threshold_guard.py / regenerate_hash.py, comme documente.",
+        "THRESHOLDS_VERSION.",
         args.output_dir,
     )
 

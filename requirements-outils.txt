@@ -1,0 +1,5 @@
+# Outils annexes, inutiles pour lancer l'application (annotation, collecte OpenStreetMap).
+# Installation : pip install -r requirements.txt -r requirements-outils.txt
+
+streamlit>=1.32     # data_collection/annotation_tool.py
+pyrosm>=0.6.2       # data_collection/osm_material_scraper.py

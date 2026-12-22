@@ -1,22 +1,4 @@
-"""
-config.py — AlbedoNet App
-==========================
-Mapping ville -> checkpoint .pt, + structure de fallback par region
-quand le geocodage ne matche aucune ville directement (cf. geocoding.py).
-
-IMPORTANT : liste des checkpoints basee sur le contenu reel de
-albedo_data/results/checkpoints/.
-A tenir a jour si de nouveaux dossiers de checkpoints sont ajoutes/renommes.
-
-NOTE 09/07/2026 : "beauce" retire de CITY_MODELS et de tous les fallbacks
-region -- diagnostic (diagnose_checkpoint.py) a confirme une tete de
-regression degeneree (sortie quasi nulle quelle que soit l'entree, cf.
-suivi projet). Le dossier checkpoints/beauce/ peut rester sur disque, il
-n'est simplement plus reference nulle part ici. A reintegrer uniquement
-apres reentrainement (cf. pistes : aligner phase1_epochs/head_hidden/
-phase2_head_dropout/llrd_decay sur la config provence_rurale, qui elle est
-saine).
-"""
+"""Modèle à utiliser pour chaque ville, et repli régional quand la ville n'en a pas."""
 
 from pathlib import Path
 
@@ -81,22 +63,6 @@ COMMUNE_TO_CITY_KEY: dict[str, str] = {
     # "Paris 15e Arrondissement" etc. -> normalise vers la ville mere)
 }
 
-# ──────────────────────────────────────────────────────────────────────────
-# 3. Regions administratives -> villes couvertes (pour le fallback)
-# ──────────────────────────────────────────────────────────────────────────
-# Utilise en priorite 2 quand le nom de commune ne matche rien : on se rabat
-# sur le code INSEE / departement -> region (voir geocoding.INSEE_DEPT_TO_REGION),
-# puis sur cette table region -> ville(s) couverte(s).
-#
-# Quand une region a plusieurs villes couvertes, la premiere de la liste est
-# la ville "grande metropole" proposee par defaut ; les suivantes sont
-# proposees comme options plus precises dans le menu de secours cote
-# frontend (cf. geocoding.py / main.py).
-#
-# "beauce" retire des listes ci-dessous (Centre-Val de Loire, Ile-de-France)
-# suite au diagnostic du 09/07/2026 -- ces regions retombent donc sur un
-# seul candidat (Centre-Val de Loire) ou sur "paris" seul (Ile-de-France),
-# ce qui les fait sortir du cas "ambigu" (plus qu'un seul candidat).
 
 REGION_TO_CITY_KEYS: dict[str, list[str]] = {
     "Auvergne-Rhone-Alpes":        ["lyon", "grenoble", "clermont"],

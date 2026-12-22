@@ -1,46 +1,4 @@
-"""
-postprocess_plausibility.py — AlbedoNet App
-==============================================
-Post-traitement de plausibilité par materiau, construit suite au constat du
-10/07/2026 sur les 4 gros scans reels (n=65904) : la categorie "ardoise" a
-une distribution d'albedo predite anormale par rapport a
-albedo_reference_table.md (plage vieilli/expose attendue : 0.08-0.20) :
-
-  - Corps principal (~76% des cas, albedo 0.19-0.28, mediane 0.224) :
-    legerement au-dessus de la plage attendue, sans rien d'aberrant.
-  - Queue haute (~11.4% des cas, albedo 0.30-0.52) : chevauche completement
-    le territoire beton/tuile_terre_cuite -- tres probablement une
-    MAUVAISE CLASSIFICATION MATERIAU (materials.py), pas un biais d'albedo.
-
-CE MODULE NE CORRIGE PAS AVEUGLEMENT L'ALBEDO. Deux fonctions distinctes,
-avec des garanties differentes :
-
-  1. flag_material_plausibility() -- DETECTION uniquement, n'altere JAMAIS
-     albedo ni materiau_estime. Ajoute une colonne `plausibilite_materiau`
-     ("normale" / "suspecte_reclassification") pour les cas ou l'albedo
-     predit est largement hors de la plage bibliographique du materiau
-     estime -- signal fort de confusion materiau (ex. ardoise vs beton),
-     PAS une correction. A utiliser pour prioriser une revue manuelle
-     ciblee (cf. discussion "validation sans terrain", option 4 : revue
-     experte legere sur les cas suspects plutot qu'un echantillon aveugle).
-
-  2. apply_literature_anchor() -- OPTIONNEL, DESACTIVE PAR DEFAUT.
-     Nudge (pas un clamp brutal) de l'albedo vers la plage bibliographique
-     UNIQUEMENT sur le corps "normal" (jamais sur les cas deja flagges
-     suspects par la fonction 1 -- les corriger masquerait l'erreur de
-     classification au lieu de la reveler). Force reglable (alpha), tracee
-     dans une colonne separee `albedo_ajuste_biblio` qui NE REMPLACE JAMAIS
-     `albedo` (colonne originale du modele) -- les deux doivent rester
-     visibles dans tout export/rapport.
-
-     ATTENTION -- CE N'EST PAS UNE CALIBRATION VALIDEE. C'est un ajustement
-     base sur l'hypothese que la litterature (sources heterogenes,
-     internationales, pas specifiques aux toits francais photographies en
-     IGN 20cm) est plus fiable que le modele -- hypothese non verifiee.
-     A n'utiliser QUE si explicitement mentionne comme tel dans tout
-     livrable (cf. METHODOLOGIE.md, a completer). Ne remplace en aucun cas
-     une vraie campagne de validation terrain ou OSM.
-"""
+"""Signale les albédos peu plausibles pour le matériau détecté."""
 
 from __future__ import annotations
 
@@ -50,23 +8,6 @@ from typing import Optional
 import numpy as np
 import pandas as pd
 
-# Plages bibliographiques "vieilli/expose" issues de albedo_reference_table.md
-# -- NE PAS elargir/retrecir sans mettre a jour ce fichier .md en parallele
-# (source de verite documentaire).
-# Alpha par defaut utilise par zone_scan.py/pipeline.py/main.py -- 0.0 =
-# fonctionnalite INERTE (albedo_ajuste_biblio == albedo). A ne monter que si
-# une vraie validation (OSM ou annotation manuelle) confirme un biais reel
-# et pas seulement une plage bibliographique trop etroite (cf. discussion
-# du 10/07/2026 -- pas de correction sans preuve). Modifier ICI uniquement
-# (source unique) plutot que dans chaque module appelant.
-# GARDE-FOU (point 4 du plan de dette technique, cf. discussion) : ne PAS
-# relever cette valeur au-dessus de 0.0 sans un rapport de
-# validate_thresholds.py (points 2/3) documentant un biais reel mesure sur
-# un jeu stratifie (12-15 villes / 150-200 echantillons, cf. brief Sprint 4)
-# -- pas sur un seul scan comme les 4 du 10/07/2026 qui ont motive ce module
-# a l'origine. Si tu relis ce commentaire en train de bumper cette valeur :
-# as-tu bien le rapport sous la main, ou est-ce une correction sans preuve
-# (cf. discussion du 10/07/2026 explicitement citee dans ce module) ?
 DEFAULT_ANCHOR_ALPHA: float = 0.0
 
 LITERATURE_RANGES: dict[str, tuple[float, float]] = {
@@ -130,7 +71,7 @@ def adjust_albedo_single(
 
     alpha=0.0 (defaut) -> retourne toujours albedo inchange (fonctionnalite
     inerte tant qu'elle n'est pas explicitement activee, cf. discussion
-    "pas de correction sans preuve" du 10/07/2026).
+    "pas de correction sans preuve" ).
     """
     if albedo is None or material is None:
         return albedo
@@ -191,11 +132,11 @@ def apply_literature_anchor(
     alpha=1   -> ramene exactement a la frontiere de la plage
     alpha=0.3 (defaut) -> ajustement partiel, deliberement prudent
 
-    IMPLEMENTATION (10/07/2026) : delegue desormais a adjust_albedo_single()
+    IMPLEMENTATION : delegue desormais a adjust_albedo_single()
     ligne par ligne, plutot que de reimplementer la meme formule en pandas
     .clip() vectorise. Avant ce changement, les deux fonctions codaient
     independamment la meme formule mathematique -- risque de divergence si
-    l'une etait modifiee sans l'autre (cf. revue du 10/07/2026). Le cout de
+    l'une etait modifiee sans l'autre. Le cout de
     perf vs numpy vectorise est negligeable ici (quelques milliers de lignes
     max par scan, pas un hot-path).
 

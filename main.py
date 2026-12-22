@@ -232,11 +232,7 @@ def api_single(address: str, city: Optional[str] = None):
 
         base["material"] = material
         base["material_proba_max"] = material_proba_max
-        # Transparence sur la fiabilite de l'estimation materiau (cf. discussion
-        # "etre pro" du 22/07/2026) -- pas seulement en docstring interne, un
-        # client externe voit directement la probabilite du classifieur pour
-        # ce materiau.
-        base["material_is_heuristic"] = False  # classifieur ML entraine depuis le 22/07/2026, cf. materials.py v3.0
+        base["material_is_heuristic"] = False
         base["material_confidence_label"] = (
             material_confidence_label(material, material_proba_max) if material else None
         )

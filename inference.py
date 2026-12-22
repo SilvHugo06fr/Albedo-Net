@@ -23,7 +23,7 @@ logger = logging.getLogger("albedo.app.inference")
 class AlbedoHead(nn.Module):
     """Tete MLP de regression albedo, architecture identique a celle entrainee
     dans Finetune_mae.py (768 -> hidden1 -> hidden1//2 -> 1), sinon
-    load_state_dict echoue (cf. bug KeyError/size-mismatch du 08/07/2026) :
+    load_state_dict echoue :
 
     Linear -> LayerNorm -> ReLU -> Dropout -> Linear -> LayerNorm -> ReLU
     -> Dropout -> Linear, puis Sigmoid appliquee HORS du nn.Sequential dans
@@ -82,16 +82,6 @@ class AlbedoPredictor:
 
         self.config = checkpoint.get("config", {})
         if not self.config:
-            # (10/07/2026) Avant ce warning, un checkpoint sans cle "config"
-            # chargeait "silencieusement" avec les valeurs par defaut
-            # (img_size=64, head_hidden=256, etc.) -- si ces defauts NE
-            # correspondent PAS a l'architecture reelle du checkpoint mais
-            # que les dimensions collent par coincidence (ex. meme
-            # head_hidden par hasard), load_state_dict() ne leve AUCUNE
-            # erreur : le modele "marche" mais peut etre mal configure sans
-            # aucun signal. Ce warning ne remplace pas une vraie validation
-            # de schema, mais rend au moins le cas visible dans les logs
-            # plutot que totalement silencieux.
             logger.warning(
                 "Checkpoint '%s' ne contient pas de cle 'config' -- "
                 "utilisation des valeurs par defaut (img_size=64, "
@@ -202,7 +192,7 @@ class AlbedoPredictor:
                    (chunk_patches = [patch for _, patch in chunk]), pas un
                    ndarray deja stacke : on fait le np.stack() ici plutot que
                    d'exiger que l'appelant le fasse, sinon patches.ndim leve
-                   une AttributeError sur une liste (bug du 10/07/2026 :
+                   une AttributeError sur une liste (:
                    toute la zone scan finissait en "echec inference (batch)"
                    pour CHAQUE batiment, l'exception cassant tout le chunk
                    d'un coup avant meme d'atteindre le forward pass).
@@ -216,7 +206,7 @@ class AlbedoPredictor:
         serialise en JSON/GeoJSON (cf. geo_export.to_geojson_bytes ->
         gdf.to_json() -> json.dumps). json.dumps ne sait pas serialiser
         numpy.float32 (TypeError "Object of type float32 is not JSON
-        serializable", bug du 10/07/2026) -- .tolist() convertit chaque
+        serializable", ) -- .tolist() convertit chaque
         element du ndarray en float Python natif, contrairement a
         list(ndarray) qui garde des numpy.float32 a l'interieur.
 

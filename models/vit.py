@@ -1,20 +1,4 @@
-"""
-models/vit.py — AlbedoNet Pretraining
-======================================
-Vision Transformer Small — backbone encodeur pour le MAE.
-
-Caractéristiques :
-  - PatchEmbed via Conv2d (CUDA-fusionné, équivalent mathématique à Linear)
-  - Positional Encoding 2D sin-cos PRÉ-CALCULÉ (register_buffer)
-  - Flash Attention via F.scaled_dot_product_attention (PyTorch ≥ 2.0)
-  - Stochastic Depth (drop path) linéairement scalé par couche
-  - AUCUN CLS token — GAP sur tous les tokens en finetuning
-  - AUCUN import timm / torchvision.models / transformers
-
-Paramètres ViT-Small pour ce projet :
-    img_size=64, patch_size=8 → 8×8 = 64 tokens
-    embed_dim=384, depth=12, num_heads=6 → 22M params
-"""
+"""Vision Transformer Small utilisé comme base de l'encodeur."""
 
 from __future__ import annotations
 

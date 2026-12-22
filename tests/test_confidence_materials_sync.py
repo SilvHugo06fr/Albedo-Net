@@ -1,18 +1,4 @@
-"""Audit de synchronisation confidence.py <-> materials.py.
-
-Remplace l'ancien garde-fou de confidence.py (_check_materiau_proba_threshold_sync,
-un simple logger.warning au chargement du module) par un test BLOQUANT en CI.
-
-Pourquoi le warning seul ne suffisait pas : il ne s'affiche que si quelqu'un
-charge confidence.py localement et regarde ses logs -- rien n'empechait de
-merger une desynchronisation sans jamais la voir. Meme classe de bug que
-celle deja traitee pour EXPECTED_MATERIAL_KEYS (shadow_calibration.py) et
-pour les cles de ville (city_registry.py) : deux constantes qui doivent
-rester egales, dans deux modules distincts, sans import croise dur entre
-eux (choix delibere, cf. docstring confidence.py, pour ne pas coupler le
-chargement des deux modules) -- donc rien ne force leur synchronisation
-sauf un test explicite.
-"""
+"""Vérifie que le score de confiance et le classifieur utilisent le même seuil."""
 from __future__ import annotations
 
 import sys

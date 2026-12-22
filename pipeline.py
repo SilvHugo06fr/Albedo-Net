@@ -1,15 +1,6 @@
-"""
-pipeline.py — AlbedoNet App
-=============================
-Pipeline unique adresse -> albedo, factorise pour etre appele a l'identique
-depuis le mode "adresse unique" et le mode "lot d'adresses" de main.py.
+"""Chaîne complète d'une adresse à l'albédo, pour une adresse seule ou un lot.
 
-En mode lot, il n'y a personne pour repondre a un menu "quelle ville
-choisir parmi ces 3 candidats region ?" -- resolve_batch() applique donc une
-regle de decision automatique explicite (premier candidat de la liste,
-qui est la ville "grande metropole" de la region par convention de
-config.REGION_TO_CITY_KEYS) et le signale clairement dans le resultat
-(champ `ambiguous=True`) plutot que de choisir silencieusement.
+Quand plusieurs villes sont possibles, le premier candidat de la région est retenu.
 """
 
 from __future__ import annotations
@@ -371,7 +362,7 @@ def process_batch(
             de cle dans le dict (= pas d'override, resolution automatique).
         progress_callback: Fonction optionnelle appelee (i, total, address)
             apres chaque adresse traitee, pour mettre a jour une barre de
-            progression Streamlit. Appelee depuis plusieurs threads : le
+            progression. Appelee depuis plusieurs threads : le
             compteur `i` est protege par un lock, mais l'ORDRE d'arrivee des
             callbacks ne correspond plus a l'ordre des adresses (normal en
             parallele) -- ne pas s'y fier pour autre chose qu'une barre de

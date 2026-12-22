@@ -1,30 +1,6 @@
-"""
-zone_scan/islands.py — AlbedoNet App
-======================================
-Detection ilots de chaleur/fraicheur : seuil absolu d'albedo + clustering
-spatial. Un vrai ilot de chaleur est un effet de CONCENTRATION spatiale de
-toits sombres, pas un bâtiment isole. On combine donc deux criteres, les
-DEUX doivent etre vrais pour flaguer un batiment :
+"""Repère les îlots de chaleur et de fraîcheur.
 
-  1. Seuil absolu d'albedo : le toit est reellement sombre en valeur
-     absolue (independamment de la moyenne de la zone). Un albedo sous ~0.15
-     correspond typiquement a du zinc/ardoise fonces, du bitume, etc.
-  2. Clustering : le batiment a au moins MIN_DARK_NEIGHBORS autres toits
-     sombres (meme seuil) dans un rayon DARK_CLUSTER_RADIUS_M.
-
-Ce choix (ET, pas OU) evite les deux biais d'une approche purement
-relative (z-score) :
-  - flaguer un toit juste "un peu moins clair que ses voisins" dans une
-    zone deja globalement claire (faux positif)
-  - rater un vrai cluster de toits sombres dans une zone globalement
-    sombre, ou le z-score ne verrait aucun ecart (faux negatif)
-
-Contient aussi compute_zone_stats (agregats sur les albedos valides de la
-zone), puisqu'elle partage les memes structures (BuildingResult, ZoneStats)
-et s'execute a la meme etape du pipeline ("stats").
-
-Extrait de l'ancien zone_scan.py (decoupage en sous-modules) --
-aucun changement de comportement, seulement de localisation.
+Un bâtiment est signalé si son albédo passe le seuil de la ville et si ses voisins aussi.
 """
 
 from __future__ import annotations
@@ -37,20 +13,6 @@ from heat_island_calibration import get_dark_threshold, get_bright_threshold
 
 from .models import BuildingResult, ZoneStats
 
-# Seuil absolu d'albedo en dessous duquel un toit est considere "sombre".
-#
-# NOTE 09/07/2026 : ancienne valeur fixe (0.15) abandonnee -- des scans reels
-# sur Lyon/Paris/Marseille ont montre que la distribution d'albedo varie
-# fortement d'une ville a l'autre (min observe 0.177 a Paris vs 0.245 a
-# Marseille), rendant un seuil global soit inutile soit trop permissif selon
-# la ville. Le seuil est desormais resolu PAR VILLE via
-# heat_island_calibration.get_dark_threshold() -- cf. ce module pour le
-# detail de la calibration et ses limites (calibree sur un seul scan par
-# ville pour l'instant, pas une verite terrain physique).
-#
-# Cette constante reste ici comme valeur de repli explicite si jamais
-# flag_heat_island_suspects est appelee sans dark_threshold ET sans city_key
-# (ne devrait pas arriver en usage normal, scan_zone passe toujours city_key).
 DARK_ROOF_ALBEDO_THRESHOLD: float = 0.18  # = DEFAULT_DARK_THRESHOLD, garde en phase manuellement
 
 # Rayon (m) dans lequel on cherche des voisins sombres autour d'un batiment.

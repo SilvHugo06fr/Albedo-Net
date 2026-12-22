@@ -1,42 +1,5 @@
 #!/usr/bin/env python3
-"""
-ign_fetch.py - Recuperation batiment + orthophoto IGN pour une adresse unique.
-
-Adapte de 00a_fetch_vector.py (WFS batiments) et 00b_fetch_ign_rasters_hr.py
-(WMS-R orthophoto) pour un usage temps reel par adresse (app Streamlit),
-au lieu du traitement par zone/lot du pipeline d'entrainement.
-
-Simplifications vs les scripts originaux (zone entiere -> une seule adresse) :
-  - Rayon de recherche petit (par defaut 60 m) au lieu d'une zone de plusieurs km.
-  - Une seule page WFS necessaire (quelques batiments max dans le rayon).
-  - Une seule tuile WMS-R necessaire (patch << 5000 px / axe, pas de tuilage).
-  - Pas de parallelisation (ThreadPoolExecutor) : un seul appel reseau par etape.
-
-Logique conservee a l'identique depuis les scripts sources :
-  - compute_bbox_lambert93() : meme formule que 00a (buffer circulaire L93).
-  - Parametres WFS GetFeature (couche BDTOPO_V3:batiment, SRSNAME EPSG:2154) : identiques a 00a.
-  - Parametres WMS GetMap (FORMAT image/geotiff) : identiques a 00b, SAUF le nom de couche
-    (voir correctif 08/07/2026 ci-dessous).
-  - Pas de cle API : le WMS-R IGN (data.geopf.fr/wms-r) est public, confirme par 00b
-    (aucun header d'authentification, seul un User-Agent est envoye).
-
-Correctif 08/07/2026 (bug WMS-R "LayerNotDefined"):
-  - La couche ORTHOIMAGERY.ORTHOPHOTOS (utilisee par 00b) correspond desormais a la
-    "pyramide mondiale" et n'est plus exposee sur l'endpoint raster data.geopf.fr/wms-r.
-  - La couche BD ORTHO V3 20cm France entiere, servie sur wms-r, s'appelle
-    HR.ORTHOIMAGERY.ORTHOPHOTOS -- confirme par le GetCapabilities WMS-R et par les
-    retours de la communaute IGN/Geoplateforme sur ce meme type d'erreur suite a la
-    bascule Geoplateforme 2023-2024. C'est ce nom qui est desormais utilise ici.
-  - Le prefixe "/wms" (data.geopf.fr/wms-r/wms vs data.geopf.fr/wms-r) est sans effet
-    en mode raster : WMS_BASE_URL reste donc inchange.
-
-Selection du batiment correspondant a l'adresse (cascade, voir match_building()) :
-  1. Point-in-polygon : le point geocode tombe dans un polygone -> confiance "high".
-  2. Fallback distance : sinon, batiment le plus proche si distance <= BUILDING_MATCH_MAX_DISTANCE_M
-     -> confiance "medium".
-  3. Sinon -> confiance "none", l'app DOIT le signaler a l'utilisateur (filet de securite,
-     l'image du toit + la carte permettent une verification visuelle / correction manuelle).
-"""
+"""Récupère auprès de l'IGN le bâtiment et l'orthophoto d'une adresse."""
 
 from __future__ import annotations
 
@@ -402,7 +365,7 @@ def fetch_orthophoto_patch(
 
     Reutilise les memes parametres WMS GetMap que 00b_fetch_ign_rasters_hr.py
     (FORMAT=image/geotiff, CRS=EPSG:2154), a l'exception du nom de couche : voir
-    LAYER_ORTHO / correctif 08/07/2026 en tete de fichier (HR.ORTHOIMAGERY.ORTHOPHOTOS
+    LAYER_ORTHO / en tete de fichier (HR.ORTHOIMAGERY.ORTHOPHOTOS
     remplace ORTHOIMAGERY.ORTHOPHOTOS, qui n'est plus servie sur l'endpoint raster).
     Pas de tuilage : l'emprise demandee ici (quelques dizaines de metres)
     est tres largement sous la limite serveur de MAX_PIXELS_PER_AXIS px/axe.

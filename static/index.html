@@ -559,10 +559,6 @@
                 <input type="range" id="zone-radius-slider" min="50" max="5000" value="250" step="50">
             </div>
 
-            <!-- Correctif 07/09/2026 : les seuils sombre/clair ne sont plus imposes
-                 par la calibration par ville -- l'utilisateur les regle lui-meme ici.
-                 Cote backend, ces valeurs sont passees en user_override a
-                 get_dark_threshold()/get_bright_threshold() (cf. heat_island_calibration.py). -->
             <div class="card" style="margin-bottom:16px;">
                 <p class="eyebrow">Seuils de détection</p>
                 <div style="display:flex; flex-direction:column; gap:14px;">
@@ -1012,10 +1008,6 @@
             window.previewMap.on('click', (e) => { setPickedCenter(e.latlng.lat, e.latlng.lng); });
             if (!window.clusterMap) {
                 window.clusterMap = L.map('cluster-map', { center: [48.8566, 2.3522], zoom: 14, zoomControl: true, attributionControl: false });
-                // Correctif 07/09/2026 : CARTO exige desormais une cle API sur ses tuiles
-                // "gratuites" basemaps.cartocdn.com (watermark "API KEY REQUIRED" depuis le
-                // 28/08/2026, cf. deprecation cote CARTO). Bascule sur OpenStreetMap standard,
-                // sans cle. Pas de variante "dark" gratuite equivalente disponible sans cle.
                 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { subdomains: 'abc', maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(window.clusterMap);
                 window.clusterMarkers = [];
             }

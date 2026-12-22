@@ -1,26 +1,4 @@
-"""Audit automatique de l'étanchéité train/val/test.
-
-Contexte : un audit manuel a détecté une contamination entre splits (même
-groupe spatial / bâtiment présent dans plusieurs splits à la fois). Ce test
-transforme cet audit ponctuel en garde-fou permanent, exécuté en CI à chaque
-changement du dataset ou du code de split.
-
-Il ne réimplémente PAS la logique de split : il importe _group_split et
-RANDOM_STATE depuis train_material_classifier.py, pour que le test échoue
-si le comportement RÉEL dérive, plutôt que de comparer à une copie figée
-qui pourrait diverger silencieusement du code de prod.
-
-Trois niveaux de vérification, du plus fort au plus faible :
-1. group_id  : aucun cluster spatial (~500m) ne doit apparaître dans plus
-   d'un split -- c'est la garantie que le split est censé fournir.
-2. (lat, lon): garde-fou indépendant du clustering -- si GROUP_CLUSTER_DEG
-   ou le binning a un bug, deux points quasi identiques pourraient tomber
-   dans des group_id différents et fuiter malgré tout.
-3. villes    : couverture minimale des 15 villes dans chaque split, pour
-   détecter un déséquilibre géographique qui fausserait l'évaluation
-   (silencieux lui aussi : le split "réussit" techniquement mais une ville
-   entière peut se retrouver absente du test set).
-"""
+"""Vérifie qu'un même quartier n'est pas à la fois en entraînement et en test."""
 from __future__ import annotations
 
 import sys
@@ -35,12 +13,6 @@ if str(_ROOT) not in sys.path:
 
 from train_material_classifier import DATASET, RANDOM_STATE, _group_split  # noqa: E402
 
-# Nombre de villes attendu (documenté par le brief produit / Sprint 4), utilisé
-# comme signal d'alerte si le dataset en contient sensiblement moins -- sans
-# figer la LISTE des villes en dur : celle-ci est dérivée dynamiquement du
-# dataset lui-même (cf. `all_cities` dans les fixtures), pour ne pas dépendre
-# d'une source externe (ex. noms de dossiers checkpoints/) qui peut diverger
-# du contenu réel du dataset.
 EXPECTED_CITY_COUNT = 15
 MIN_SAMPLES_PER_CITY_PER_SPLIT = 1  # seuil minimal ; à durcir si le volume de données le permet
 

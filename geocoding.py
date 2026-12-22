@@ -1,26 +1,4 @@
-"""
-geocoding.py — AlbedoNet App
-==============================
-Adresse (texte libre) -> lat/lon + resolution de la cle ville a utiliser
-pour choisir le checkpoint .pt (cf. config.py).
-
-Strategie de matching, du plus precis au moins precis :
-  1. Match direct par nom de commune renvoye par l'API BAN
-     (config.COMMUNE_TO_CITY_KEY).
-  2. Si pas de match direct (ou score BAN trop faible / pas de resultat) :
-     deduire le departement depuis le code INSEE (citycode), puis la region
-     depuis le departement, puis chercher les villes couvertes dans cette
-     region (config.REGION_TO_CITY_KEYS).
-  3. Si l'API BAN ne renvoie rien du tout (adresse introuvable) : on ne peut
-     pas deduire de departement -> on demande explicitement a l'utilisateur
-     de choisir sa region dans une liste (config.REGIONS_FR), geree cote
-     frontend (static/index.html, via l'API exposee par main.py -- ce
-     module expose juste resolve_city_key_from_region()).
-  4. Si la region choisie n'a aucun modele associe : fallback generique
-     (config.GENERIC_FALLBACK_MODEL).
-
-ASCII uniquement dans le code (par convention).
-"""
+"""Transforme une adresse en coordonnées (API Base Adresse Nationale) et choisit la ville."""
 
 from __future__ import annotations
 

@@ -1,28 +1,4 @@
-"""
-zone_scan — AlbedoNet App
-===========================
-Scan d'une zone (quartier, ville) au lieu d'une adresse unique : on donne un
-centre (adresse) + un rayon, l'app recupere TOUS les batiments BD TOPO dans
-la zone, telecharge l'orthophoto par tuiles (pas un appel WMS par batiment,
-sinon le nombre de requetes explose des que la zone depasse quelques
-batiments) puis calcule l'albedo de chaque batiment individuellement.
-
-Package decoupe en sous-modules (ancien
-zone_scan.py monolithique de 1122 lignes) :
-  - models.py         : dataclasses partagees (OrthoTile, BuildingResult,
-                         ZoneStats, ZoneScanResult)
-  - tiles.py           : recuperation des batiments WFS + tuilage/telecharge-
-                         ment orthophoto
-  - islands.py         : detection ilots de chaleur/fraicheur + stats de zone
-  - progress.py         : mapping etape -> pourcentage global
-  - scan.py             : orchestration principale (scan_zone)
-  - serialization.py    : pont SSE (scan_zone_events) + serialisation JSON
-                         (zone_scan_result_to_json)
-
-Ce fichier ne fait que ré-exporter l'API publique de l'ancien module unique,
-pour que tout code existant (`from zone_scan import scan_zone`, etc.,
-notamment main.py) continue de fonctionner sans aucune modification.
-"""
+"""Scan d'une zone : calcule l'albédo de tous les bâtiments autour d'une adresse."""
 
 from .islands import (
     BRIGHT_CLUSTER_RADIUS_M,

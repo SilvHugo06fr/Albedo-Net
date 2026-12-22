@@ -71,9 +71,8 @@ Les modèles sont rangés dans `checkpoints/<ville>/best_finetune.pt`. Ils ne so
 le dépôt git : ils sont publiés dans la [release `models-v1`](https://github.com/SilvHugo06fr/Albedo-Net/releases/tag/models-v1).
 Le classifieur de matériau (`models/material_classifier_v2_svm.joblib`, moins de 1 Mo) est, lui, inclus dans le dépôt.
 
-`requirements.txt` couvre l'application et l'inférence. Les outils annexes (ancienne
-application Streamlit, collecte OpenStreetMap, diagnostics d'entraînement) sont dans
-[`requirements-legacy.txt`](requirements-legacy.txt).
+`requirements.txt` couvre l'application et l'inférence. Les outils annexes (annotation, collecte OpenStreetMap) sont dans
+[`requirements-outils.txt`](requirements-outils.txt).
 
 ## API
 
@@ -90,7 +89,7 @@ La documentation interactive est disponible sur http://localhost:8000/docs une f
 - Le bâtiment est associé à l'adresse par géocodage ; une adresse imprécise peut donner un autre toit.
 - Le projet n'est pas un outil de certification ni d'expertise énergétique.
 
-Le détail de la méthode, des choix de conception et des points ouverts se trouve dans [`METHODOLOGIE.md`](METHODOLOGIE.md).
+Le fonctionnement de la méthode et les points ouverts se trouve dans [`METHODOLOGIE.md`](METHODOLOGIE.md).
 
 ## Lancer les tests
 
@@ -134,7 +133,6 @@ data_collection/          Outils de collecte et d'annotation
 datasets/                 Jeu de données des matériaux
 models/                   Architectures (ViT, MAE) et classifieur entraîné
 utils/                    Utilitaires partagés
-legacy/                   Ancienne application Streamlit (non maintenue)
 ```
 
 ## Données et licence

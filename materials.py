@@ -1,44 +1,7 @@
-"""
-materials.py — AlbedoNet App
-==============================
-Classification du materiau de toiture a partir du patch RGB deja extrait
-et normalise (patch_extraction.extract_and_normalize_patch).
+"""Classe le matériau d'un toit : ardoise, béton, tuile terre cuite ou zinc.
 
-HISTORIQUE :
-- v1 -> v2.1 : heuristique couleur (distance aux centroides RGB), voir
-  git history pour le detail des avertissements (09-11/07/2026).
-- v3.0 (22/07/2026) : PHASE 3 DU PLAN "material_classifier" -- remplacement
-  de l'heuristique par le vrai classifieur ML entraine (RandomForest sur
-  features tabulaires GLCM + couleur, cf. training/features.py,
-  training/train_material_classifier.py, training/model_registry.json).
-  Le modele est charge une seule fois (cache module-level, verrouille par
-  un threading.Lock -- meme pattern que inference.py::_predictor_cache
-  pour les checkpoints .pt) et son hash SHA256 est verifie contre
-  training/model_registry.json au chargement : demarrage refuse si le
-  fichier .joblib ne correspond pas au hash declare (garde-fou equivalent
-  a threshold_guard.py pour les anciens centroides).
-- v3.1 (23/07/2026) : swap RandomForest -> HistGradientBoostingClassifier
-  (train_material_classifier.py), suite a un comparatif sur
-  le meme dataset (feature_set_version=3.0, cf. features.py) montrant un
-  meilleur F1 sur la classe beton (0.36 -> 0.42 sur le split test), la
-  classe la plus problematique jusque-la. Gain modere -- pas une rupture --
-  mais retenu car beton etait specifiquement le point faible vise. Modele
-  et registre desormais dans des fichiers dedies
-  (models/material_classifier_v1_hgb.joblib,
-  training/model_registry_hgb.json) pour ne pas ecraser le RandomForest
-  precedent, garde disponible pour comparaison ulterieure si besoin.
-
-CE QUE CE MODULE NE FAIT PLUS :
-- Il ne retourne plus confidence="heuristique_couleur" pour un patch
-  valide -- confidence vaut desormais "ml_classifieur_v2_svm".
-- "indetermine" reste reserve aux patchs invalides (None / mauvaise
-  forme), comme avant.
-
-NOUVEAU CHAMP : MaterialResult.proba_max -- probabilite (predict_proba)
-associee a la classe predite. Utilise par confidence.py pour penaliser les
-predictions peu sures (proba_max faible) au lieu de l'ancienne penalite
-"distance au centroide le plus proche" qui n'a plus de sens avec un
-classifieur ML.
+Le classifieur (SVM) est vérifié par empreinte au chargement. "indetermine" signale
+une image inexploitable. Un toit d'un autre matériau est rangé dans la classe la plus proche.
 """
 
 from __future__ import annotations
@@ -68,12 +31,6 @@ logger = logging.getLogger("albedonet.materials")
 MATERIALS: tuple[str, ...] = ("zinc", "ardoise", "tuile_terre_cuite", "beton", "indetermine")
 CLASSIFIABLE_MATERIALS: tuple[str, ...] = ("zinc", "ardoise", "tuile_terre_cuite", "beton")
 
-# v4.0 : SVM (RBF), meilleur que le HistGradientBoosting en validation groupee.
-# Historique : v3.1 (23/07/2026) -- HistGradientBoostingClassifier retenu apres comparatif
-# avec le RandomForest v1 (meilleur F1 beton), cf. HISTORIQUE ci-dessus.
-# Fichiers separes de l'ancien RandomForest (pas d'ecrasement) :
-# l'ancien modele reste disponible sous models/material_classifier_v1.joblib
-# + training/model_registry.json si besoin de revert ou de comparaison.
 MODEL_FILE = Path("models/material_classifier_v2_svm.joblib")
 REGISTRY_FILE = Path("training/model_registry_svm.json")
 

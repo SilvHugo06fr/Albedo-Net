@@ -1,15 +1,4 @@
-"""
-zone_scan/tiles.py — AlbedoNet App
-====================================
-1. Recuperation des batiments BD TOPO dans une zone (WFS, avec pagination
-   parallelisee).
-2. Decoupage de la zone en tuiles orthophoto + telechargement (WMS-R, une
-   requete par tuile plutot qu'une requete WMS par batiment -- cf. le
-   docstring d'origine de zone_scan.py pour le rationale complet).
-
-Extrait de l'ancien zone_scan.py (decoupage en sous-modules) --
-aucun changement de comportement, seulement de localisation.
-"""
+"""Récupère les bâtiments d'une zone et télécharge l'orthophoto par tuiles."""
 
 from __future__ import annotations
 
@@ -235,7 +224,7 @@ def download_all_tiles(
     chaque tuile est un appel WMS-R independant -- meme raisonnement que
     pipeline.process_batch pour le mode lot d'adresses).
 
-    max_workers augmente de 6 a 10 (09/07/2026 optim) : les tuiles sont du
+    max_workers augmente de 6 a 10 : les tuiles sont du
     pur I/O reseau (pas de CPU-bound), donc peu de risque de rate-limit IGN
     et gain net de ~1.5-2× sur gros volumes. Surveiller les erreurs 429 si
     ca rate-limite ; revertir a 6-8 le cas echeant."""

@@ -1,52 +1,6 @@
-"""
-confidence.py — AlbedoNet App
-================================
-Score de confiance composite par prediction, construit a partir de signaux
-internes deja disponibles dans le pipeline (PAS une marge d'erreur calibree
-sur de la verite terrain -- cf. METHODOLOGIE.md, "a faire pour lever le
-statut prototype non valide", item 5).
+"""Score de confiance d'une prédiction (haute, moyenne ou faible).
 
-Objectif : donner une indication honnete de fiabilite ("haute"/"moyenne"/
-"faible") a cote de chaque albedo, en attendant un vrai MAE stratifie issu
-de la vraie verite terrain (annotation manuelle + validation OSM, cf. suivi
-projet 10/07/2026).
-
-Signaux utilises (tous deja calcules ailleurs dans le pipeline, aucun calcul
-couteux supplementaire) :
-  1. Confiance du matching batiment (ign_fetch.BuildingMatch.confidence :
-     "high"/"medium"/"none") -- disponible uniquement en mode adresse
-     unique / lot. Le mode zone ne fait AUCUN matching adresse->batiment
-     (les batiments viennent directement du WFS, pas d'un geocodage
-     individuel) -- ce signal est donc absent (None) en mode zone, ce qui
-     est normal et attendu, pas une degradation a corriger.
-  2. plausibilite_materiau (postprocess_plausibility.py) : un batiment
-     "suspecte_reclassification" a un albedo incoherent avec son materiau
-     estime -- signal de confusion materiau probable, qui rejaillit sur la
-     confiance globale de la ligne (pas seulement sur le materiau seul).
-  3. Ratio de nodata dans le patch (patch_extraction.py) : un patch avec
-     beaucoup de pixels nodata (bord de tuile/emprise) est un signal
-     indirect de qualite image degradee, meme s'il reste sous le seuil de
-     rejet (MAX_NODATA_RATIO=0.10) -- proche du seuil = moins fiable que 0%.
-  4. Distance approximative au centre-ville de reference du modele utilise :
-     signal TRES grossier (cf. CITY_CENTERS_APPROX ci-dessous, coordonnees
-     approximatives non verifiees precisement) -- un modele "paris" applique
-     a un batiment tres excentre (grande couronne, autre departement mal
-     rattache) est statistiquement moins fiable qu'un batiment proche du
-     coeur de la zone d'entrainement. Poids volontairement faible dans le
-     score final.
-  5. Probabilite du classifieur materiau (materials.py v3.0, RandomForest
-     entraine, cf. training/model_registry.json) : une prediction avec un
-     proba_max faible est techniquement tranchee mais peu sure -- remplace
-     l'ancien signal "distance au centroide RGB le plus proche", obsolete
-     depuis que le materiau n'est plus estime par heuristique couleur.
-
-CE MODULE NE PRODUIT PAS UNE MARGE D'ERREUR STATISTIQUE CALIBREE. C'est une
-heuristique de transparence ("le systeme est-il, sur la base de ce qu'il
-sait de lui-meme, plutot confiant ou pas"), pas une probabilite validee. A
-completer/recalibrer des que la vraie verite terrain (analyze_annotations.py)
-permet de mesurer la correlation reelle entre ces signaux et l'erreur
-observee -- cf. suivi projet 10/07/2026, "score d'incertitude par
-prediction" (item critique n°2).
+C'est une indication de fiabilité, pas une marge d'erreur mesurée sur le terrain.
 """
 
 from __future__ import annotations
@@ -64,13 +18,6 @@ logger = logging.getLogger("albedo.app.confidence")
 # : explicite, ajustable, PAS statistiquement validee).
 # ──────────────────────────────────────────────────────────────────────────
 
-# Points de penalite (score de depart = 100). Choix des valeurs : la
-# confusion materiau (30) penalise plus que le nodata ou la distance
-# centre-ville, car c'est le signal le plus directement relie a un vrai
-# probleme de prediction observe sur les 4 scans du 10/07/2026 (cf.
-# postprocess_plausibility.py). Le "medium" building match (15) est
-# intermediaire : le batiment retenu est un candidat proche, pas exact,
-# mais reste un match plausible.
 PENALTY_BUILDING_MATCH_MEDIUM: int = 15
 PENALTY_BUILDING_MATCH_NONE: int = 100  # garde-fou -- ne devrait pas arriver ici (pas d'albedo si "none")
 PENALTY_MATERIAU_SUSPECT: int = 30
@@ -143,11 +90,6 @@ CITY_CENTERS_APPROX: dict[str, tuple[float, float]] = {
     "clermont": (45.7772, 3.0870),
     "metz": (49.1193, 6.1757),
     "tours": (47.3941, 0.6848),
-    # Ajouts (23/07/2026) -- villes ciblees specifiquement pour combler le
-    # deficit d'echantillons zinc (cf. suivi projet), pas issues de
-    # CITY_MODELS existants. A confirmer si elles doivent aussi devenir des
-    # modeles CITY_MODELS a part entiere, ou rester des cles techniques
-    # utilisees uniquement pour le scraping OSM.
     "rouen": (49.4432, 1.0999),
     "reims": (49.2583, 4.0317),
     "dijon": (47.3220, 5.0415),
@@ -155,11 +97,6 @@ CITY_CENTERS_APPROX: dict[str, tuple[float, float]] = {
     "rennes": (48.1173, -1.6778),
     "amiens": (49.8941, 2.2958),
     "caen": (49.1829, -0.3707),
-    # Ajouts (23/07/2026) -- villes ciblees pour l'expansion regionale
-    # PACA / Nouvelle-Aquitaine / Bretagne (cf. runs osm_material_scraper.py
-    # du 23/07). Meme statut que les ajouts precedents : cles techniques
-    # pour le scraping OSM, coordonnees approximatives non verifiees
-    # precisement, pas necessairement des CITY_MODELS a part entiere.
     "toulon": (43.1242, 5.9280),
     "aix_en_provence": (43.5297, 5.4474),
     "bayonne": (43.4929, -1.4748),

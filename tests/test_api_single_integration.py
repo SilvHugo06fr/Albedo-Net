@@ -1,24 +1,4 @@
-"""
-tests/test_api_single_integration.py — AlbedoNet App
-=======================================================
-Tests d'integration legers sur les endpoints de main.py.
-
-Contrairement aux audits existants (test_city_key_consistency.py,
-test_city_model_smoke.py, test_material_classifier_regression.py,
-test_split_isolation.py, test_confidence_materials_sync.py) qui couvrent
-les donnees et les modeles, CE fichier couvre la glue FastAPI elle-meme :
-routing, codes de statut, forme du JSON retourne, gestion des cas d'erreur
-cote endpoint. Tout ce qui touche au reseau (IGN, geocodage) ou au modele
-(inference, classification materiau) est mocke -- ces tests ne font AUCUN
-appel reseau et ne chargent AUCUN checkpoint .pt, ils doivent donc passer
-meme sans connexion internet ni checkpoints presents (contrairement a
-test_city_model_smoke.py, qui lui a besoin des vrais checkpoints).
-
-Strategie de mock : on patche les noms tels qu'importes DANS main.py
-(ex. "main.geocode_address", pas "geocoding.geocode_address") -- main.py
-fait `from geocoding import geocode_address`, donc le nom vit dans
-l'espace de noms de main, c'est la qu'il faut le remplacer.
-"""
+"""Tests des routes de l'API, sans appel réseau ni modèle réel."""
 
 from __future__ import annotations
 

@@ -1,20 +1,4 @@
-"""Audit de synchronisation du vocabulaire des cles de ville.
-
-Etend le principe deja en place pour les materiaux (EXPECTED_MATERIAL_KEYS,
-cf. shadow_calibration.py) aux cles de ville, dupliquees a travers config.py,
-heat_island_calibration.py et confidence.py. Sans ce test, un ajout/retrait
-de ville dans config.CITY_MODELS (la source canonique) peut diverger
-silencieusement des autres modules -- le bug de fond derriere les
-incidents recurrents (seuils ilot de chaleur mal routes, vocabulaire
-desynchronise) : un .get(cle, DEFAULT) absorbe l'ecart sans jamais lever
-d'erreur, cf. docstring de shadow_calibration.py pour un exemple deja
-rencontre sur les materiaux.
-
-Chaque test ci-dessous compare un module a city_registry.py (la source
-unique de verite) plutot qu'a une copie figee dans ce fichier de test --
-si city_registry.py est mis a jour avec une nouvelle exception documentee,
-ces tests le refletent automatiquement.
-"""
+"""Vérifie que tous les modules utilisent les mêmes clés de villes."""
 from __future__ import annotations
 
 import sys

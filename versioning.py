@@ -1,29 +1,4 @@
-"""
-versioning.py — AlbedoNet App
-================================
-Metadonnees de version pour chaque run (mode adresse unique / lot / zone),
-pour repondre a "quel modele, quelle version des seuils a produit ce
-chiffre ?" (cf. suivi projet, "Reproductibilite/versionnement des runs").
-
-Volontairement simple : pas de dependance a git (l'environnement
-d'execution -- poste local, serveur -- n'a pas necessairement
-un depot git initialise/accessible a l'endroit ou tourne l'app). A la
-place :
-
-  - hash SHA256 (tronque) du fichier checkpoint utilise -- identifie de
-    facon fiable QUEL fichier .pt a servi, y compris si deux checkpoints
-    partagent le meme nom de dossier mais ont ete remplaces entre deux runs
-    (un nom de fichier seul ne garantit rien si le contenu a change).
-  - date/heure du run (UTC).
-  - un numero de version des seuils/logique metier (THRESHOLDS_VERSION),
-    a incrementer MANUELLEMENT (cf. commentaire en tete de la constante)
-    a chaque changement de seuil. Pas de detection automatique de diff de
-    code ici -- necessite de la discipline manuelle a chaque modification.
-    A defaut de mieux pour l'instant : mieux qu'aucune tracabilite.
-
-Utilisation : appeler build_run_metadata() une fois par run (adresse/lot/
-zone) et inclure le resultat dans tout export (CSV/GeoJSON/rapport).
-"""
+"""Informations de version jointes à chaque résultat (modèle et seuils utilisés)."""
 
 from __future__ import annotations
 
@@ -52,7 +27,7 @@ THRESHOLDS_VERSION_HISTORY: list[tuple[str, str]] = [
     (
         "2026-07-10.1",
         "Version initiale de ce fichier -- reprend l'etat des seuils au "
-        "10/07/2026 (seuils ilots calibres sur 1 scan/ville, "
+        "(seuils ilots calibres sur 1 scan/ville, "
         "DEFAULT_ANCHOR_ALPHA=0.0, ajout de confidence.py avec ses propres "
         "penalites).",
     ),

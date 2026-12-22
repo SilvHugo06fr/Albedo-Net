@@ -1,22 +1,4 @@
-"""Non-regression par ville : un checkpoint qui charge mal (mismatch
-encoder_state_dict/head_state_dict, mauvais norm_type, config absente...)
-doit etre detecte AVANT la prod, ville par ville.
-
-Contexte : 14 modeles independants (config.CITY_MODELS -- "beauce" est
-volontairement absente, cf. docstring config.py : tete de regression
-degeneree, sortie quasi nulle quelle que soit l'entree). Avec un
-_predictor_cache par checkpoint et un chargement individuel par ville
-(inference.AlbedoPredictor.__init__), un probleme de chargement sur UNE
-ville (ex. mauvais head_hidden, mauvais norm_type LayerNorm/BatchNorm, cf.
-commentaires deja presents dans inference.py sur ces bugs deja rencontres)
-n'empeche pas les 13 autres villes de fonctionner -- donc rien ne le
-detecte automatiquement sans un test dedie par ville.
-
-Chaque ville est un test PARAMETRIZE distinct (pas une boucle dans un seul
-test) : si lille echoue, grenoble/lyon/... restent visibles individuellement
-comme PASSED dans le rapport -- exactement le comportement demande (un
-checkpoint casse ne doit pas masquer l'etat des 13 autres).
-"""
+"""Charge chaque modèle de ville et vérifie qu'il répond (modèles requis)."""
 from __future__ import annotations
 
 import sys

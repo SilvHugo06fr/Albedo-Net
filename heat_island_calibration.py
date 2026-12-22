@@ -1,31 +1,6 @@
-"""
-heat_island_calibration.py — AlbedoNet App
-=============================================
-Seuils de noirceur/clarte absolue calibres PAR VILLE, regenere
-automatiquement par run_all_cities.py.
+"""Seuils d'albédo sombre et clair par ville, pour repérer les îlots de chaleur.
 
-METHODE (10/07/2026, mise a jour) : p15 (seuil sombre) et p85 (seuil clair)
-REELS, calcules sur la distribution complete d'albedo d'un scan de zone par
-ville (pas une estimation a la main comme dans la version precedente).
-Toujours calibre sur UN SEUL scan par ville pour l'instant -- a stabiliser
-des que plusieurs scans par ville seront disponibles.
-
-Pour une ville non presente dans CITY_DARK_THRESHOLDS/CITY_BRIGHT_THRESHOLDS,
-on utilise DEFAULT_DARK_THRESHOLD / DEFAULT_BRIGHT_THRESHOLD (volontairement
-pessimistes -- bas pour le seuil sombre, haut pour le seuil clair -- pour
-eviter de sur-detecter des faux positifs sur une ville non calibree, ex.
-provence_rurale qui n'est pas une commune et n'est jamais matchee par
-geocodage direct).
-
-CORRECTIF 07/09/2026 : les seuils par ville deviennent des VALEURS PAR
-DEFAUT personnalisables plutot qu'une verite figee. La calibration reste
-utile comme point de depart (elle evite a l'utilisateur de partir d'un
-slider a zero), mais get_dark_threshold()/get_bright_threshold() acceptent
-desormais un user_override explicite qui prend le pas dessus -- typiquement
-la valeur choisie via un slider cote app. get_default_thresholds() renvoie
-le couple a pre-remplir dans ce slider, et validate_user_thresholds() fait
-un controle de coherence minimal (bornes 0-1, sombre < clair) sans juger
-si le choix de l'utilisateur est "bon".
+Ils correspondent aux 15e et 85e centiles d'un scan de zone par ville.
 """
 
 from __future__ import annotations
@@ -49,34 +24,8 @@ CITY_DARK_THRESHOLDS: dict[str, float] = {
 DEFAULT_DARK_THRESHOLD: float = 0.18
 
 
-# ──────────────────────────────────────────────────────────────────────────
-# Correctif 07/09/2026 : shrinkage vers la mediane inter-villes.
-# ──────────────────────────────────────────────────────────────────────────
-# Constat : Lille (seule ville "du nord" calibree a ce jour) a des seuils
-# sombre/clair ~30-36% sous la mediane des autres villes calibrees, dans le
-# meme sens et la meme ampleur pour les deux seuils simultanement -- signe
-# probable d'un scan de calibration non representatif (10/07/2026, un seul
-# scan pour Lille, cf. note en tete de fichier) plutot que d'une vraie
-# difference physique d'albedo des toits lillois.
-#
-# Faute de pouvoir relancer run_all_cities.py avec plusieurs scans (pas de
-# donnees supplementaires disponibles), on applique un shrinkage statistique
-# leger : tout seuil calibre qui s'ecarte de plus de OUTLIER_DEVIATION de la
-# mediane des AUTRES villes est rapproche de cette mediane de moitie
-# (SHRINKAGE_FACTOR). Mecanisme generique : s'applique automatiquement a
-# toute nouvelle ville ajoutee (nord ou ailleurs) tant qu'elle reste calibree
-# sur un seul scan et s'ecarte fortement du reste -- pas seulement a Lille.
-#
-# A retirer/ajuster des que plusieurs scans par ville seront disponibles et
-# qu'une vraie moyenne/mediane par ville pourra remplacer ce garde-fou.
 OUTLIER_DEVIATION: float = 0.25   # ecart relatif a la mediane a partir duquel on corrige
 SHRINKAGE_FACTOR: float = 0.25    # 0 = pas de correction, 1 = ramene pile sur la mediane
-# NB (07/09/2026) : 0.5 corrigeait trop fort -- le seuil clair de Lille
-# remontait a ~0.28, ce qui faisait basculer ~1/4 des batiments du scan
-# Merignies en "chaud" alors qu'avant (aucun shrinkage) tout ressortait
-# "froid". 0.25 est un compromis : seuil clair Lille ~0.249 (dark ~0.172)
-# au lieu de 0.280 (dark 0.189) avec 0.5, ou 0.219 (dark 0.155) sans
-# shrinkage. A rejuger des que plusieurs scans par ville seront dispo.
 
 
 def _median(values: list[float]) -> float:
@@ -106,7 +55,7 @@ def _shrink_outliers(thresholds: dict[str, float]) -> dict[str, float]:
     return corrected
 
 
-# Valeurs brutes issues de run_all_cities.py, conservees telles quelles pour
+# Valeurs brutes issues de un scan par ville, conservees telles quelles pour
 # audit/tracabilite. Ne pas utiliser directement pour la detection -- passer
 # par get_dark_threshold()/get_bright_threshold(), qui appliquent le
 # shrinkage ci-dessus.
@@ -181,7 +130,7 @@ def validate_user_thresholds(dark: float, bright: float) -> str | None:
 
 
 # ──────────────────────────────────────────────────────────────────────────
-# Verrou de version des seuils (cf. threshold_guard.py) -- NE PAS modifier
+# Verrou de version des seuils  -- NE PAS modifier
 # une valeur ci-dessus sans regenerer THRESHOLDS_HASH et incrementer
 # THRESHOLDS_VERSION, sinon tests/test_threshold_versions.py echoue.
 # ──────────────────────────────────────────────────────────────────────────
