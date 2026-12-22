@@ -25,8 +25,8 @@ def open_when_ready():
 
 
 def main():
-    if sys.version_info < (3, 10):
-        sys.exit("Python 3.10 ou plus requis (3.11 recommande).")
+    if sys.version_info < (3, 11):
+        sys.exit("Python 3.11 ou plus requis.")
     if not PY.exists():
         subprocess.check_call([sys.executable, "-m", "venv", str(VENV)])
     stamp = VENV / "requirements.sha256"
