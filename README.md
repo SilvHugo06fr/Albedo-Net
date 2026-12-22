@@ -1,14 +1,18 @@
 # AlbedoNet
 
-Estimation de l'albédo de toitures à partir d'orthophotos IGN, via des
-modèles MAE (Masked Autoencoder) fine-tunés par ville, avec classification
-du matériau de toiture (zinc / ardoise / tuile terre cuite / béton) pour
-calibrer l'estimation. Détail complet de l'architecture et des choix de
-conception : [`METHODOLOGIE.md`](METHODOLOGIE.md).
+Estimez l'**albédo d'une toiture** à partir d'une simple adresse en France.
+
+AlbedoNet récupère l'orthophoto IGN du bâtiment, identifie le matériau de la toiture
+(zinc, ardoise, tuile terre cuite, béton) puis estime son albédo avec un modèle
+d'apprentissage profond (MAE, Masked Autoencoder) entraîné par ville.
+L'albédo est la part du rayonnement solaire que la toiture réfléchit : entre 0 (très sombre)
+et 1 (très clair). Il sert, par exemple, à repérer les toitures qui chauffent les îlots de chaleur urbains.
+
+![Résultats pour cinq adresses : albédo estimé, niveau de confiance et vignette du toit](docs/capture.png)
 
 ## Démarrage rapide
 
-Prérequis : Git et Python 3.11.
+Prérequis : [Git](https://git-scm.com/downloads) et [Python 3.11](https://www.python.org/downloads/).
 
 ```bash
 git clone https://github.com/SilvHugo06fr/Albedo-Net.git
@@ -16,9 +20,31 @@ cd Albedo-Net
 python start.py
 ```
 
-L’application s’ouvre sur http://localhost:8000. Le premier lancement installe les dépendances et télécharge les modèles (environ 3,6 Go).
+L'application s'ouvre sur http://localhost:8000. Au premier lancement, `start.py` crée un
+environnement Python, installe les dépendances et télécharge les modèles
+(environ 3,6 Go, vérifiés par empreinte SHA-256). Les lancements suivants sont immédiats.
 
-Avec Docker :
+Sous Windows, utilisez `py -3.11 start.py` si la commande `python` n'est pas reconnue.
+
+## Utilisation
+
+1. Saisissez une adresse précise, avec numéro et code postal (par exemple `4 Rue de l'Hôtel de Ville 75004 Paris`).
+2. Lisez l'albédo estimé, la vignette du toit et le niveau de confiance.
+
+Quelques conseils :
+
+- Utilisez l'adresse d'un **bâtiment**. Pour une place ou une rue sans numéro, aucun toit n'est trouvé et le résultat est « none ».
+- Le niveau de confiance indique la qualité de l'association entre l'adresse et le bâtiment : `high`, `medium` ou `none`. Sans bâtiment (`none`), aucun albédo n'est donné.
+- L'application accepte aussi des lots d'adresses et le scan d'une zone entière, avec export CSV.
+
+## Villes couvertes
+
+14 modèles sont fournis : Clermont-Ferrand, Grenoble, Lille, Lyon, Marseille, Metz,
+Montpellier, Nantes, Nice, Paris, Provence rurale, Strasbourg, Toulouse et Tours.
+Pour une adresse hors de ces villes, l'application utilise un modèle de repli (régional ou générique) ;
+la précision y est moins bien connue.
+
+## Avec Docker
 
 ```bash
 python download_checkpoints.py
@@ -26,106 +52,91 @@ docker build -t albedonet .
 docker run --rm -p 8000:8000 -v "${PWD}/checkpoints:/app/checkpoints" albedonet
 ```
 
-Sources de données : orthophotos et bâtiments IGN, géocodage BAN, matériaux OpenStreetMap.
+Pour ne télécharger que certaines villes : `python download_checkpoints.py paris lyon`.
 
-## Installation
-
-Python 3.11 recommandé (version utilisée en CI).
+## Installation manuelle
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate   # Windows : .venv\Scripts\activate
 pip install -r requirements.txt
+python download_checkpoints.py
+uvicorn main:app --port 8000
 ```
 
-`requirements.txt` couvre le produit officiel (backend API + pipeline
-d'inférence). Pour les outils annexes (app Streamlit archivée, scraping
-OSM, diagnostics d'entraînement), voir
+Les modèles sont rangés dans `checkpoints/<ville>/best_finetune.pt`. Ils ne sont pas dans
+le dépôt git : ils sont publiés dans la [release `models-v1`](https://github.com/SilvHugo06fr/Albedo-Net/releases/tag/models-v1).
+Le classifieur de matériau (`models/material_classifier_v1_hgb.joblib`, environ 1,5 Mo) est, lui, inclus dans le dépôt.
+
+`requirements.txt` couvre l'application et l'inférence. Les outils annexes (ancienne
+application Streamlit, collecte OpenStreetMap, diagnostics d'entraînement) sont dans
 [`requirements-legacy.txt`](requirements-legacy.txt).
 
-## Checkpoints modèles (obligatoires, non versionnés)
+## API
 
-Les 14 checkpoints `.pt` par ville (~260 Mo chacun) ne sont **pas** dans
-le dépôt git (cf. `.gitignore`). `python start.py` les telecharge automatiquement dans :
+`main.py` sert l'interface (`static/index.html`) et une API REST :
+`/api/single`, `/api/batch`, `/api/batch.csv`, `/api/zone`, `/api/zone.csv` et `/api/zone/stream`.
+La documentation interactive est disponible sur http://localhost:8000/docs une fois l'application lancée.
 
-```
-checkpoints/<cle_ville>/best_finetune.pt
-```
+## Limites à connaître
 
-où `<cle_ville>` correspond aux clés de `config.CITY_MODELS` (ex.
-`checkpoints/paris/best_finetune.pt`, `checkpoints/lyon/best_finetune.pt`,
-...). Sans ces fichiers, l'app démarre mais toute requête d'inférence
-échouera au chargement du checkpoint.
+- L'albédo est une **estimation** faite à partir d'une image aérienne, pas une mesure. Il dépend de l'ombre, de la saison de prise de vue et de l'état du toit.
+- La qualité varie selon les villes et les matériaux. Les résultats sont filtrés par des plages de plausibilité.
+- Le bâtiment est associé à l'adresse par géocodage ; une adresse imprécise peut donner un autre toit.
+- Le projet n'est pas un outil de certification ni d'expertise énergétique.
 
-> Il n'existe pas encore de procédure documentée pour récupérer ces
-> checkpoints (stockage externe à définir, cf. `METHODOLOGIE.md` § "Ce qui
-> reste ouvert"). Se rapprocher de l'équipe projet pour se les procurer.
-
-Le classifieur de matériau (`models/material_classifier_v1_hgb.joblib`),
-lui, **est** versionné dans le dépôt (~1.5 Mo).
-
-## Lancer l'application
-
-```bash
-uvicorn main:app --reload --port 8000
-```
-
-Puis ouvrir `http://localhost:8000` — `main.py` sert `static/index.html`
-(le frontend) et expose l'API REST (`/api/single`, `/api/batch`,
-`/api/batch.csv`, `/api/zone`, `/api/zone.csv`, `/api/zone/stream`).
+Le détail de la méthode, des choix de conception et des points ouverts se trouve dans [`METHODOLOGIE.md`](METHODOLOGIE.md).
 
 ## Lancer les tests
 
 ```bash
+pip install pytest
 pytest tests/ -v
 ```
 
-Ces tests sont des **audits** (étanchéité train/val/test, cohérence des
-clés ville entre modules, non-régression par ville sur les checkpoints,
-synchro confidence/materials, régression du classifieur matériau) — pas
-des tests unitaires classiques. Ils tournent aussi automatiquement en CI
-sur tout changement touchant les données, seuils, ou config (cf.
-`.github/workflows/data-and-thresholds-audit.yml`). Certains dépendent des
-checkpoints (`test_city_model_smoke.py`) : sans eux, ces tests échouent
-plutôt que d'être silencieusement ignorés — c'est voulu, un checkpoint
-manquant doit être visible.
+Les tests sont surtout des **audits** : étanchéité entre jeux d'entraînement et de test, cohérence des
+clés de villes, non-régression par ville, cohérence de la confiance et des matériaux. Ils tournent
+aussi automatiquement sur GitHub (`.github/workflows/data-and-thresholds-audit.yml`).
+Les tests qui chargent les modèles (`test_city_model_smoke.py`) échouent si les fichiers
+`.pt` sont absents : c'est voulu, pour qu'un modèle manquant soit visible.
 
 ## Structure du dépôt
 
 ```
-main.py                  Backend FastAPI — point d'entree officiel
-static/index.html         Frontend (servi par main.py)
-legacy/                   App Streamlit archivee (non maintenue, cf. METHODOLOGIE.md §2)
+start.py                  Installation et lancement en une commande
+download_checkpoints.py   Téléchargement et vérification des modèles
+main.py                   Backend FastAPI (point d'entrée)
+static/index.html         Interface web
 
-config.py                 CITY_MODELS, fallback regional
-city_registry.py          Source de verite des cles ville (anti-desynchro)
-threshold_guard.py        Garde-fou anti-changement-silencieux de seuils
-geocoding.py               Adresse -> lat/lon -> cle ville (API BAN)
-ign_fetch.py               Matching batiment + orthophoto IGN
-patch_extraction.py        Decoupe/normalisation du patch 64x64
-inference.py                Chargement checkpoint + prediction MAE
-materials.py                Classification materiau (ML, HistGradientBoosting)
-shadow_calibration.py       Correction d'albedo par materiau (ombre)
-confidence.py                Score de confiance de la prediction
-postprocess_plausibility.py  Plages de plausibilite bibliographiques
-heat_island_calibration.py   Seuils de detection d'ilots de chaleur
-zone_scan.py                  Scan de zone (agregation multi-batiments)
-pipeline.py                   Orchestration adresse unique / lot d'adresses
-versioning.py                  Metadonnees de tracabilite (hash checkpoint)
+config.py                 Modèles par ville, repli régional
+city_registry.py          Source unique des clés de villes
+geocoding.py              Adresse -> coordonnées -> ville (API BAN)
+ign_fetch.py              Recherche du bâtiment et de l'orthophoto IGN
+patch_extraction.py       Découpe et normalisation du patch d'image
+inference.py              Chargement du modèle et prédiction
+materials.py              Classification du matériau de toiture
+shadow_calibration.py     Correction d'albédo selon le matériau (ombre)
+confidence.py             Score de confiance
+postprocess_plausibility.py  Plages de plausibilité
+heat_island_calibration.py   Seuils de détection d'îlots de chaleur
+checkpoint_integrity.py   Vérification d'intégrité des modèles
+zone_scan/                Scan d'une zone (agrégation multi-bâtiments)
+pipeline.py               Orchestration adresse unique et lots
 
-tests/                     Audits (cf. section "Lancer les tests")
-training/                  Entrainement du classifieur materiau
-data_collection/           Outils de collecte de donnees (annotation, scraping OSM)
-datasets/                  Dataset materiaux versionne (parquet + CSV)
-models/                    Architecture des modeles (ViT, MAE encoder) + classifieur entraine
-utils/                     Utilitaires partages (masking, normalisation de bandes)
+tests/                    Audits
+training/                 Entraînement du classifieur de matériau
+data_collection/          Outils de collecte et d'annotation
+datasets/                 Jeu de données des matériaux
+models/                   Architectures (ViT, MAE) et classifieur entraîné
+utils/                    Utilitaires partagés
+legacy/                   Ancienne application Streamlit (non maintenue)
 ```
 
-## Prochaines étapes
+## Données et licence
 
-Suivi à jour dans [`METHODOLOGIE.md`](METHODOLOGIE.md), section "Ce qui
-reste ouvert". Points notables au moment de la rédaction de ce README :
-vérification d'intégrité des checkpoints `.pt` (actuellement seul le
-classifieur matériau a ce garde-fou), collecte du jeu de données
-stratifié nécessaire à `validate_thresholds.py`, décision sur le statut
-des villes "scraping only" (`city_registry.EXTRA_SCRAPING_ONLY_CITY_KEYS`).
+Le code est publié sous [licence MIT](LICENSE).
+
+Cette licence ne couvre pas les données utilisées, qui gardent leurs propres conditions :
+orthophotos et bâtiments de l'[IGN](https://geoservices.ign.fr/), géocodage de la
+[Base Adresse Nationale](https://adresse.data.gouv.fr/) et matériaux issus d'[OpenStreetMap](https://www.openstreetmap.org/copyright)
+(© contributeurs OpenStreetMap).
