@@ -34,7 +34,7 @@ class BuildingResult:
     albedo:       Optional[float] = None
     albedo_brut:  Optional[float] = None  # avant calibration ombre, cf. shadow_calibration.py
     shadow_fraction: Optional[float] = None  # fraction du patch detectee en ombre
-    material:     Optional[str] = None   # cf. materials.classify_material -- classifieur ML (v3.1, HistGradientBoosting)
+    material:     Optional[str] = None   # cf. materials.classify_material -- classifieur ML (v4.0, SVM)
     material_confidence: Optional[str] = None
     material_proba_max: Optional[float] = None  # cf. materials.MaterialResult.proba_max -- confiance du classifieur ML
     # OBSOLETES depuis materials.py v3.0 (passage a l'heuristique -> ML) :

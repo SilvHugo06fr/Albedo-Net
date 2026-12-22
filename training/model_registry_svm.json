@@ -1,0 +1,51 @@
+{
+  "model_version": "2.0-svm",
+  "dataset_version": "v1",
+  "feature_set_version": "3.0",
+  "date": "2026-12-22",
+  "model_file": "material_classifier_v2_svm.joblib",
+  "model_hash": "29c08653c6dc1dce",
+  "hyperparameters": {
+    "kernel": "rbf",
+    "C": 3,
+    "gamma": 0.07
+  },
+  "samples": 2384,
+  "split_method": "StratifiedGroupKFold 5 x 5 sur group_id",
+  "metrics": {
+    "accuracy": 0.6424496644295302,
+    "accuracy_unseen_city": 0.5658557046979866,
+    "macro avg": {
+      "precision": 0.6356159565455703,
+      "recall": 0.634582993046095,
+      "f1-score": 0.6350478385861472,
+      "support": 11920.0
+    },
+    "per_class": {
+      "ardoise": {
+        "precision": 0.625,
+        "recall": 0.6295133437990581,
+        "f1-score": 0.6272485531049585,
+        "support": 3185.0
+      },
+      "beton": {
+        "precision": 0.5199833472106578,
+        "recall": 0.5150515463917525,
+        "f1-score": 0.5175056971203646,
+        "support": 2425.0
+      },
+      "tuile_terre_cuite": {
+        "precision": 0.7889350815478094,
+        "recall": 0.7709375,
+        "f1-score": 0.7798324640429903,
+        "support": 3200.0
+      },
+      "zinc": {
+        "precision": 0.608545397423814,
+        "recall": 0.6228295819935691,
+        "f1-score": 0.6156046400762752,
+        "support": 3110.0
+      }
+    }
+  }
+}

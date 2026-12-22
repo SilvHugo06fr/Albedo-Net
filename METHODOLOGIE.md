@@ -25,7 +25,7 @@ Pipeline bout-en-bout (`pipeline.py`, `zone_scan.py`) :
    patch 64×64 sur le toit.
 4. `inference.py` — `AlbedoPredictor` charge le checkpoint `.pt` de la
    ville (encoder MAE + `AlbedoHead`) et prédit l'albédo brut.
-5. `materials.py` — classification du matériau (HistGradientBoosting, cf.
+5. `materials.py` — classification du matériau (SVM depuis la v4.0, auparavant HistGradientBoosting, cf.
    §4) sur le même patch.
 6. `shadow_calibration.py` — correction de l'albédo selon le matériau
    détecté (facteur multiplicatif, `SHADOW_CORRECTION_FACTOR`).

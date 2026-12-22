@@ -513,7 +513,7 @@
                             <span class="chip" id="single-material-chip"><span class="dot"></span><span id="single-material-text">Bitume / goudron</span></span>
                         </div>
                         <p class="caption" id="single-material-caption">Matériau estimé à partir de l'image — indicatif.</p>
-                        <p class="caption" id="single-material-warning" style="color:var(--amber, #e0a64a);">Attention : le classifieur ne connaît que 4 matériaux (ardoise, béton, tuile, zinc). Un toit d'un autre type (pierre, bac acier, toit végétalisé…) est rangé dans la classe la plus proche, donc cette information peut être fausse.</p>
+                        <p class="caption" id="single-material-warning" style="color:var(--amber, #e0a64a);">Attention : le classifieur se trompe environ 1 fois sur 3 et ne connaît que 4 matériaux (ardoise, béton, tuile, zinc). Un toit d'un autre type (pierre, bac acier, toit végétalisé…) est rangé dans la classe la plus proche, donc cette information peut être fausse.</p>
                         <p class="model-caption" id="single-model-caption">modèle : paris_v3 · confiance bâtiment : haute</p>
                     </div>
                     <div class="footer-actions">
@@ -861,9 +861,9 @@
                     }, 400);
                 } catch (err) {
                     hideLoading();
+                    resetUI();
                     errorEl.style.display = 'block';
                     errorEl.textContent = err.message;
-                    resetUI();
                 } finally {
                     busy = false; searchBtn.disabled = false;
                     searchBtn.innerHTML = 'Estimer l\'albédo <svg class="icon"><use href="#i-arrow"/></svg>';

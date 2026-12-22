@@ -149,7 +149,7 @@ class AddressResult:
     albedo_brut:      Optional[float] = None  # avant calibration ombre, cf. shadow_calibration.py
     shadow_fraction:  Optional[float] = None  # fraction du patch detectee en ombre
     material:         Optional[str] = None   # cf. materials.classify_material -- classifieur ML (v3.0+)
-    material_confidence: Optional[str] = None  # "ml_classifieur_v1_hgb" ou "invalide" (materials.py v3.0+)
+    material_confidence: Optional[str] = None  # "ml_classifieur_v2_svm" ou "invalide" (materials.py v3.0+)
     material_proba_max: Optional[float] = None  # cf. materials.MaterialResult.proba_max (classifieur ML)
     # cf. postprocess_plausibility.py -- cf. commentaire equivalent dans
     # zone_scan.BuildingResult (detection uniquement, jamais de correction

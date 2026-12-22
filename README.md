@@ -69,7 +69,7 @@ uvicorn main:app --port 8000
 
 Les modèles sont rangés dans `checkpoints/<ville>/best_finetune.pt`. Ils ne sont pas dans
 le dépôt git : ils sont publiés dans la [release `models-v1`](https://github.com/SilvHugo06fr/Albedo-Net/releases/tag/models-v1).
-Le classifieur de matériau (`models/material_classifier_v1_hgb.joblib`, environ 1,5 Mo) est, lui, inclus dans le dépôt.
+Le classifieur de matériau (`models/material_classifier_v2_svm.joblib`, moins de 1 Mo) est, lui, inclus dans le dépôt.
 
 `requirements.txt` couvre l'application et l'inférence. Les outils annexes (ancienne
 application Streamlit, collecte OpenStreetMap, diagnostics d'entraînement) sont dans
@@ -85,7 +85,7 @@ La documentation interactive est disponible sur http://localhost:8000/docs une f
 
 - L'albédo est une **estimation** faite à partir d'une image aérienne, pas une mesure. Il dépend de l'ombre, de la saison de prise de vue et de l'état du toit.
 - **Aucune mesure réelle n'a servi de référence.** Les valeurs d'albédo utilisées pour entraîner et évaluer les modèles ont été calculées par des scripts, avec des lois physiques appliquées aux images, et non mesurées sur les toits avec un albédomètre. Les erreurs annoncées (MAE, R²) indiquent donc l'accord avec ce calcul, pas l'écart avec la réalité. Une validation sur des mesures de terrain reste à faire.
-- **Le matériau est indicatif.** Le classifieur ne connaît que quatre classes (ardoise, béton, tuile terre cuite, zinc) : un toit d'un autre type (pierre, bac acier, toit végétalisé…) est rangé dans la classe la plus proche. L'interface affiche un avertissement à côté du résultat.
+- **Le matériau est indicatif.** Le classifieur ne connaît que quatre classes (ardoise, béton, tuile terre cuite, zinc) : un toit d'un autre type (pierre, bac acier, toit végétalisé…) est rangé dans la classe la plus proche. Sur des toits de ces quatre classes, il a raison environ 65 fois sur 100 (validation croisée par quartiers), et 57 fois sur 100 dans une ville absente de l'entraînement. L'interface affiche un avertissement à côté du résultat.
 - La qualité varie selon les villes et les matériaux. Les résultats sont filtrés par des plages de plausibilité.
 - Le bâtiment est associé à l'adresse par géocodage ; une adresse imprécise peut donner un autre toit.
 - Le projet n'est pas un outil de certification ni d'expertise énergétique.

@@ -18,7 +18,7 @@ HISTORIQUE :
   fichier .joblib ne correspond pas au hash declare (garde-fou equivalent
   a threshold_guard.py pour les anciens centroides).
 - v3.1 (23/07/2026) : swap RandomForest -> HistGradientBoostingClassifier
-  (training/train_material_classifier_hgb.py), suite a un comparatif sur
+  (train_material_classifier.py), suite a un comparatif sur
   le meme dataset (feature_set_version=3.0, cf. features.py) montrant un
   meilleur F1 sur la classe beton (0.36 -> 0.42 sur le split test), la
   classe la plus problematique jusque-la. Gain modere -- pas une rupture --
@@ -30,7 +30,7 @@ HISTORIQUE :
 
 CE QUE CE MODULE NE FAIT PLUS :
 - Il ne retourne plus confidence="heuristique_couleur" pour un patch
-  valide -- confidence vaut desormais "ml_classifieur_v1_hgb".
+  valide -- confidence vaut desormais "ml_classifieur_v2_svm".
 - "indetermine" reste reserve aux patchs invalides (None / mauvaise
   forme), comme avant.
 
@@ -68,13 +68,14 @@ logger = logging.getLogger("albedonet.materials")
 MATERIALS: tuple[str, ...] = ("zinc", "ardoise", "tuile_terre_cuite", "beton", "indetermine")
 CLASSIFIABLE_MATERIALS: tuple[str, ...] = ("zinc", "ardoise", "tuile_terre_cuite", "beton")
 
-# v3.1 (23/07/2026) -- HistGradientBoostingClassifier retenu apres comparatif
+# v4.0 : SVM (RBF), meilleur que le HistGradientBoosting en validation groupee.
+# Historique : v3.1 (23/07/2026) -- HistGradientBoostingClassifier retenu apres comparatif
 # avec le RandomForest v1 (meilleur F1 beton), cf. HISTORIQUE ci-dessus.
 # Fichiers separes de l'ancien RandomForest (pas d'ecrasement) :
 # l'ancien modele reste disponible sous models/material_classifier_v1.joblib
 # + training/model_registry.json si besoin de revert ou de comparaison.
-MODEL_FILE = Path("models/material_classifier_v1_hgb.joblib")
-REGISTRY_FILE = Path("training/model_registry_hgb.json")
+MODEL_FILE = Path("models/material_classifier_v2_svm.joblib")
+REGISTRY_FILE = Path("training/model_registry_svm.json")
 
 # En dessous de ce proba_max, la prediction est consideree peu fiable meme
 # si techniquement tranchee -- utilise par confidence.py. Calibre a l'oeil
@@ -86,7 +87,7 @@ MIN_RELIABLE_PROBA: float = 0.6
 @dataclass
 class MaterialResult:
     material: str                  # une valeur de MATERIALS
-    confidence: str                # "ml_classifieur_v1_hgb" (ou "invalide" si patch invalide)
+    confidence: str                # "ml_classifieur_v2_svm" (ou "invalide" si patch invalide)
     proba_max: float | None = None  # probabilite du modele pour la classe predite, None si patch invalide
 
 
@@ -114,7 +115,7 @@ class _ModelCache:
         if not MODEL_FILE.exists():
             raise RuntimeError(
                 f"Modele materiau introuvable : {MODEL_FILE}. "
-                "Lancer training/train_material_classifier_hgb.py avant de demarrer l'app."
+                "Lancer train_material_classifier.py avant de demarrer l'app."
             )
         if not REGISTRY_FILE.exists():
             raise RuntimeError(
@@ -132,7 +133,7 @@ class _ModelCache:
                 f"ne correspond pas au hash declare dans {REGISTRY_FILE} "
                 f"({expected_hash}). Le fichier .joblib a peut-etre ete remplace "
                 "sans mise a jour du registre -- regenerer le registre via "
-                "train_material_classifier_hgb.py si ce changement est intentionnel."
+                "train_material_classifier.py si ce changement est intentionnel."
             )
 
         registry_feat_version = registry.get("feature_set_version")
@@ -173,7 +174,7 @@ def classify_material(patch: np.ndarray) -> MaterialResult:
             (sortie directe de patch_extraction.extract_and_normalize_patch).
 
     Retourne la prediction du classifieur ML entraine
-    (training/train_material_classifier_hgb.py), avec sa probabilite
+    (train_material_classifier.py), avec sa probabilite
     associee (proba_max). "indetermine" est retourne UNIQUEMENT si le
     patch est invalide -- jamais comme sortie du modele (le modele ne
     connait pas cette classe, cf. Phase 0 du plan : classe de rejet non
@@ -187,8 +188,11 @@ def classify_material(patch: np.ndarray) -> MaterialResult:
     clf, classes = _model_cache.get()
     X = feats.reshape(1, -1)
     proba = clf.predict_proba(X)[0]
-    best_idx = int(np.argmax(proba))
-    material = classes[best_idx]
+    # La classe vient de la decision directe du SVM (meilleure que l'argmax des
+    # probabilites sur une ville absente de l'entrainement) ; proba_max est la
+    # probabilite estimee pour cette classe.
+    material = str(clf.predict(X)[0])
+    best_idx = classes.index(material)
     proba_max = float(proba[best_idx])
 
-    return MaterialResult(material=material, confidence="ml_classifieur_v1_hgb", proba_max=proba_max)
+    return MaterialResult(material=material, confidence="ml_classifieur_v2_svm", proba_max=proba_max)
