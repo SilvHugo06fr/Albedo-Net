@@ -84,6 +84,8 @@ La documentation interactive est disponible sur http://localhost:8000/docs une f
 ## Limites à connaître
 
 - L'albédo est une **estimation** faite à partir d'une image aérienne, pas une mesure. Il dépend de l'ombre, de la saison de prise de vue et de l'état du toit.
+- **Aucune mesure réelle n'a servi de référence.** Les valeurs d'albédo utilisées pour entraîner et évaluer les modèles ont été calculées par des scripts, avec des lois physiques appliquées aux images, et non mesurées sur les toits avec un albédomètre. Les erreurs annoncées (MAE, R²) indiquent donc l'accord avec ce calcul, pas l'écart avec la réalité. Une validation sur des mesures de terrain reste à faire.
+- **Le matériau est indicatif.** Le classifieur ne connaît que quatre classes (ardoise, béton, tuile terre cuite, zinc) : un toit d'un autre type (pierre, bac acier, toit végétalisé…) est rangé dans la classe la plus proche. L'interface affiche un avertissement à côté du résultat.
 - La qualité varie selon les villes et les matériaux. Les résultats sont filtrés par des plages de plausibilité.
 - Le bâtiment est associé à l'adresse par géocodage ; une adresse imprécise peut donner un autre toit.
 - Le projet n'est pas un outil de certification ni d'expertise énergétique.

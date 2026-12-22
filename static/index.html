@@ -513,6 +513,7 @@
                             <span class="chip" id="single-material-chip"><span class="dot"></span><span id="single-material-text">Bitume / goudron</span></span>
                         </div>
                         <p class="caption" id="single-material-caption">Matériau estimé à partir de l'image — indicatif.</p>
+                        <p class="caption" id="single-material-warning" style="color:var(--amber, #e0a64a);">Attention : le classifieur ne connaît que 4 matériaux (ardoise, béton, tuile, zinc). Un toit d'un autre type (pierre, bac acier, toit végétalisé…) est rangé dans la classe la plus proche, donc cette information peut être fausse.</p>
                         <p class="model-caption" id="single-model-caption">modèle : paris_v3 · confiance bâtiment : haute</p>
                     </div>
                     <div class="footer-actions">
@@ -845,6 +846,8 @@
                             confText.textContent = conf === 'high' ? 'Correspondance fiable' : conf === 'medium' ? 'Correspondance moyenne' : 'Correspondance incertaine';
                             distCaption.textContent = `Point géocodé situé dans le bâtiment matché — distance au centroïde : ${data.distance_m?.toFixed(1) ?? '?'} m.`;
                             if (data.material) { matChip.style.display = 'inline-flex'; matText.textContent = data.material; }
+                            const matWarn = document.getElementById('single-material-warning');
+                            if (matWarn) matWarn.style.display = data.material ? '' : 'none';
                             const matCap = document.getElementById('single-material-caption');
                             if (matCap) matCap.textContent = data.material_is_heuristic
                                 ? 'Matériau estimé par une heuristique de couleur — indicatif.'
