@@ -469,6 +469,12 @@
                 </div>
                 <button class="btn btn-primary" id="single-search-btn">Estimer l'albédo <svg class="icon"><use href="#i-arrow"/></svg></button>
             </div>
+            <div style="display:flex;align-items:center;gap:10px;margin:-6px 0 14px;flex-wrap:wrap;">
+                <label for="single-model-select" class="caption" style="margin:0;">Modèle</label>
+                <select id="single-model-select" style="background:rgba(255,255,255,.04);color:inherit;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:6px 10px;font:inherit;">
+                    <option value="" style="background:#141a2b;">Automatique (selon l'adresse)</option>
+                </select>
+            </div>
             <p class="caption" id="single-error" style="display:none;color:var(--red);"></p>
             <div class="grid-2">
                 <div class="card">
@@ -506,7 +512,7 @@
                         <div class="meta-row">
                             <span class="chip" id="single-material-chip"><span class="dot"></span><span id="single-material-text">Bitume / goudron</span></span>
                         </div>
-                        <p class="caption">Matériau issu d'une heuristique colorimétrique, pas d'un classifieur ML — indicatif.</p>
+                        <p class="caption" id="single-material-caption">Matériau estimé à partir de l'image — indicatif.</p>
                         <p class="model-caption" id="single-model-caption">modèle : paris_v3 · confiance bâtiment : haute</p>
                     </div>
                     <div class="footer-actions">
@@ -738,6 +744,18 @@
         (function() {
             const input = document.getElementById('single-address-input');
             const searchBtn = document.getElementById('single-search-btn');
+            const modelSelect = document.getElementById('single-model-select');
+            if (modelSelect) {
+                fetch('/api/cities').then(r => r.json()).then(d => {
+                    d.cities.forEach(c => {
+                        const o = document.createElement('option');
+                        o.value = c.key;
+                        o.style.background = '#141a2b';
+                        o.textContent = c.label + (c.rural ? ' (zone rurale)' : '') + (c.downloaded ? '' : ' — non téléchargé');
+                        modelSelect.appendChild(o);
+                    });
+                }).catch(() => {});
+            }
             const resetBtn = document.getElementById('single-reset-btn');
             const errorEl = document.getElementById('single-error');
             const aerial = document.getElementById('single-aerial');
@@ -791,7 +809,8 @@
                 searchBtn.textContent = 'Recherche...';
                 showLoading('Géocodage et récupération du bâtiment…');
                 try {
-                    const res = await fetch(`/api/single?address=${encodeURIComponent(addr)}`);
+                    const chosen = modelSelect ? modelSelect.value : '';
+                    const res = await fetch(`/api/single?address=${encodeURIComponent(addr)}` + (chosen ? `&city=${encodeURIComponent(chosen)}` : ''));
                     const data = await res.json();
                     if (!data.found) throw new Error(data.error || 'Adresse introuvable.');
                     if (data.error) throw new Error(data.error);
@@ -826,6 +845,10 @@
                             confText.textContent = conf === 'high' ? 'Correspondance fiable' : conf === 'medium' ? 'Correspondance moyenne' : 'Correspondance incertaine';
                             distCaption.textContent = `Point géocodé situé dans le bâtiment matché — distance au centroïde : ${data.distance_m?.toFixed(1) ?? '?'} m.`;
                             if (data.material) { matChip.style.display = 'inline-flex'; matText.textContent = data.material; }
+                            const matCap = document.getElementById('single-material-caption');
+                            if (matCap) matCap.textContent = data.material_is_heuristic
+                                ? 'Matériau estimé par une heuristique de couleur — indicatif.'
+                                : (data.material_confidence_label ? `Matériau estimé par un ${data.material_confidence_label} — indicatif.` : 'Matériau estimé à partir de l\'image — indicatif.');
                             modelCaption.textContent = `modèle : ${data.model_used || 'inconnu'} · confiance bâtiment : ${conf || 'inconnue'}`;
                             step.classList.remove('active'); step.classList.add('done');
                         } else {
@@ -894,7 +917,7 @@
                         const hasThumb = !!r.thumbnail_png;
                         const thumbHTML = hasThumb ? `<img src="data:image/png;base64,${r.thumbnail_png}" style="width:60px;height:60px;border-radius:8px;object-fit:cover;" />` : `<div class="swatch" style="background-color:${color}"></div>`;
                         const badgeClass = r.confidence === 'high' ? 'b-high' : (r.confidence === 'medium' ? 'b-medium' : 'b-none');
-                        row.innerHTML = `${thumbHTML}<div class="b-addr"><div class="primary" title="${r.address_input}">${r.address_label || r.address_input}</div><div class="secondary">${r.city_key_used || ''} ${r.ambiguous_region ? '(région ambigüe)' : ''}</div></div><div class="mini-scale"><div class="m" style="left:${(r.albedo || 0) * 100}%"></div></div><span class="badge ${badgeClass}"><span class="dot"></span>${r.confidence || '?'}</span><div class="b-albedo">${r.albedo != null ? r.albedo.toFixed(3) : '—'}<span class="mat">${r.material || ''}</span></div>`;
+                        row.innerHTML = `${thumbHTML}<div class="b-addr"><div class="primary" title="${r.address_input}">${r.address_label || r.address_input}</div><div class="secondary">${r.albedo == null && r.error ? String(r.error).replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])) : (r.city_key_used || '') + ' ' + (r.ambiguous_region ? '(région ambigüe)' : '')}</div></div><div class="mini-scale"><div class="m" style="left:${(r.albedo || 0) * 100}%"></div></div><span class="badge ${badgeClass}"><span class="dot"></span>${r.confidence || '?'}</span><div class="b-albedo">${r.albedo != null ? r.albedo.toFixed(3) : '—'}<span class="mat">${r.material || ''}</span></div>`;
                         row.addEventListener('click', () => {
                             const singleTab = document.getElementById('tab-single');
                             activateTab(singleTab);

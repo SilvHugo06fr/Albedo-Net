@@ -24,6 +24,14 @@ def open_when_ready():
             time.sleep(1)
 
 
+def requested_cities(argv):
+    """`python start.py --villes paris,lyon` ne telecharge que ces villes."""
+    for i, arg in enumerate(argv):
+        if arg == "--villes" and i + 1 < len(argv):
+            return argv[i + 1].replace(",", " ").split()
+    return []
+
+
 def main():
     if sys.version_info < (3, 11):
         sys.exit("Python 3.11 ou plus requis.")
@@ -38,7 +46,7 @@ def main():
                 "https://download.pytorch.org/whl/cpu")
         run("-m", "pip", "install", "-r", "requirements.txt")
         stamp.write_text(digest)
-    if subprocess.call([str(PY), "download_checkpoints.py"]) != 0:
+    if subprocess.call([str(PY), "download_checkpoints.py", *requested_cities(sys.argv)]) != 0:
         print("ATTENTION : modeles incomplets, certaines villes ne fonctionneront pas.")
     if "--install-only" in sys.argv:
         return

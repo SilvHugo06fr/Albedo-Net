@@ -20,7 +20,7 @@ from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from config import GENERIC_FALLBACK_MODEL, get_checkpoint_path
+from config import CITY_MODELS, GENERIC_FALLBACK_MODEL, RURAL_MODELS, get_checkpoint_path
 from geocoding import geocode_address, resolve_city_key
 from ign_fetch import fetch_building_and_ortho
 from inference import predict_albedo
@@ -96,16 +96,52 @@ def _resize_thumbnail(thumb_bytes, size=(256, 256)):
     except Exception:
         return thumb_bytes  # fallback
 
+NO_BUILDING_MESSAGE = (
+    "Aucune correspondance fiable : aucun bâtiment trouvé à cette adresse. "
+    "Saisissez l'adresse d'un bâtiment avec son numéro de rue : une place ou "
+    "une rue sans numéro n'a pas de toit à analyser."
+)
+
+
+def _inference_error_message(exc: Exception, checkpoint_path, model_label: str) -> str:
+    """Message d'erreur lisible ; explique le cas du modèle non téléchargé."""
+    if not Path(str(checkpoint_path)).exists():
+        return (
+            f"Le modèle « {model_label} » n'est pas téléchargé sur cet ordinateur. "
+            f"Lancez : python download_checkpoints.py {model_label}. "
+            f"Détail : {exc}"
+        )
+    return f"Echec de l'inference : {exc}"
+
+
+@app.get("/api/cities")
+def api_cities():
+    """Liste des modèles disponibles (pour le choix manuel du modèle)."""
+    return {
+        "cities": [
+            {
+                "key": key,
+                "label": key.replace("_", " ").capitalize(),
+                "rural": key in RURAL_MODELS,
+                "downloaded": Path(path).exists(),
+            }
+            for key, path in sorted(CITY_MODELS.items())
+        ]
+    }
+
+
 @app.get("/api/single")
-def api_single(address: str):
+def api_single(address: str, city: Optional[str] = None):
     if not address.strip():
         raise HTTPException(400, "Adresse vide.")
+    if city and city not in CITY_MODELS:
+        raise HTTPException(400, f"Modèle inconnu : {city}. Choix : {sorted(CITY_MODELS)}")
 
     geocode_result = geocode_address(address)
     if not geocode_result.found:
         return {"found": False, "error": "Adresse introuvable via l'API BAN."}
 
-    city_key = _resolve_city_key_auto(geocode_result)
+    city_key = city or _resolve_city_key_auto(geocode_result)
     checkpoint_path = get_checkpoint_path(city_key) if city_key else GENERIC_FALLBACK_MODEL
     model_label = city_key if city_key else "generique (paris)"
 
@@ -138,7 +174,7 @@ def api_single(address: str):
 
         if match.confidence == "none":
             base["albedo"] = None
-            base["error"] = "Aucune correspondance batiment fiable."
+            base["error"] = NO_BUILDING_MESSAGE
             base["ortho_image"] = _ortho_to_data_url(fetch_result.ortho_path)
             return base
 
@@ -166,7 +202,7 @@ def api_single(address: str):
                 checkpoint_path, model_label, address,
             )
             base["albedo"] = None
-            base["error"] = f"Echec de l'inference : {exc}"
+            base["error"] = _inference_error_message(exc, checkpoint_path, model_label)
             return base
 
         material = None

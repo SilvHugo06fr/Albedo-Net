@@ -247,7 +247,7 @@ def process_address(
     res.ortho_path = fetch_result.ortho_path
 
     if match.confidence == "none":
-        res.error = "Aucune correspondance batiment fiable (filet de securite)."
+        res.error = "Aucune correspondance fiable : aucun bâtiment trouvé (ajoutez un numéro de rue)."
         return res
 
     if fetch_result.ortho_path is None:

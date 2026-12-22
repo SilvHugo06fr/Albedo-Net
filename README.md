@@ -20,6 +20,8 @@ cd Albedo-Net
 python start.py
 ```
 
+Pour ne télécharger que certaines villes (environ 260 Mo chacune) : `python start.py --villes paris,lyon`.
+
 L'application s'ouvre sur http://localhost:8000. Au premier lancement, `start.py` crée un
 environnement Python, installe les dépendances et télécharge les modèles
 (environ 3,6 Go, vérifiés par empreinte SHA-256). Les lancements suivants sont immédiats.
@@ -33,7 +35,8 @@ Sous Windows, utilisez `py -3.11 start.py` si la commande `python` n'est pas rec
 
 Quelques conseils :
 
-- Utilisez l'adresse d'un **bâtiment**. Pour une place ou une rue sans numéro, aucun toit n'est trouvé et le résultat est « none ».
+- Utilisez l'adresse d'un **bâtiment**. Pour une place ou une rue sans numéro, aucun toit n'est trouvé : l'application l'indique et ne donne pas d'albédo (confiance « none »).
+- Le menu **Modèle** permet de forcer un modèle précis (par exemple « Provence rurale » pour un village), au lieu du choix automatique selon l'adresse.
 - Le niveau de confiance indique la qualité de l'association entre l'adresse et le bâtiment : `high`, `medium` ou `none`. Sans bâtiment (`none`), aucun albédo n'est donné.
 - L'application accepte aussi des lots d'adresses et le scan d'une zone entière, avec export CSV.
 
@@ -75,7 +78,7 @@ application Streamlit, collecte OpenStreetMap, diagnostics d'entraînement) sont
 ## API
 
 `main.py` sert l'interface (`static/index.html`) et une API REST :
-`/api/single`, `/api/batch`, `/api/batch.csv`, `/api/zone`, `/api/zone.csv` et `/api/zone/stream`.
+`/api/single` (paramètre facultatif `city` pour forcer un modèle), `/api/cities` (liste des modèles), `/api/batch`, `/api/batch.csv`, `/api/zone`, `/api/zone.csv` et `/api/zone/stream`.
 La documentation interactive est disponible sur http://localhost:8000/docs une fois l'application lancée.
 
 ## Limites à connaître
